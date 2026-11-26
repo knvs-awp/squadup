@@ -1,0 +1,17 @@
+node_modules/
+dist/
+
+# secrets stay local, only the example file is committed
+.env
+.env.*
+!.env.example
+
+# local databases
+*.sqlite
+*.sqlite-*
+*.db
+
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

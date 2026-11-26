@@ -4,15 +4,31 @@ Find players for game night. Hosts post a squad for a game and a time, other pla
 
 Advanced Web Frameworks full-stack project. See [plan.md](plan.md) for the requirements and the build order.
 
-## Current step: plain React + TypeScript client
+## Local development
 
 Requires Node.js 20.19 or newer.
+
+### Client
 
 ```powershell
 cd client
 npm install
 npm run dev        # http://localhost:5173
 ```
+
+### API
+
+From the project root, run these commands in a separate terminal.
+
+```powershell
+cd server
+npm install
+npm run dev
+```
+
+The API defaults to port `3000`. To use a different port, copy `.env.example` to `.env` inside `server` and update `PORT`.
+
+`GET /health` returns HTTP 200 with `{"status":"ok"}`. For a compiled build, run `npm run build` and then `npm start` from `server`.
 
 ## Credits
 

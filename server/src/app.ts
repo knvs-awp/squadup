@@ -1,17 +1,10 @@
 import { STATUS_CODES } from 'node:http'
 import express, { type ErrorRequestHandler } from 'express'
-
-export const app = express()
-
-app.use(express.json())
-
-app.get('/health', (_request, response) => {
-  response.json({ status: 'ok' })
-})
-
-app.use((_request, _response, next) => {
-  next(Object.assign(new Error('Not Found'), { status: 404 }))
-})
+import session from 'express-session'
+import helmet from 'helmet'
+import { createAuthRouter } from './auth/router.js'
+import { sessionCookieName, sessionLifetime, SqliteSessionStore } from './auth/session.js'
+import type { openDatabase } from './db/connection.js'
 
 const handleError: ErrorRequestHandler = (error: unknown, _request, response, next) => {
   if (response.headersSent) {
@@ -31,4 +24,37 @@ const handleError: ErrorRequestHandler = (error: unknown, _request, response, ne
   response.status(statusCode).json({ error: STATUS_CODES[statusCode] ?? 'Request failed' })
 }
 
-app.use(handleError)
+interface AppOptions {
+  db: ReturnType<typeof openDatabase>
+  sessionSecret: string
+  secureCookies?: boolean
+}
+
+export function createApp({ db, sessionSecret, secureCookies = false }: AppOptions) {
+  const app = express()
+  const cookie = { httpOnly: true, sameSite: 'lax' as const, secure: secureCookies, path: '/' }
+
+  app.use(helmet())
+  app.use(express.json())
+
+  app.get('/health', (_request, response) => {
+    response.json({ status: 'ok' })
+  })
+
+  app.use(session({
+    name: sessionCookieName,
+    secret: sessionSecret,
+    store: new SqliteSessionStore(db),
+    resave: false,
+    saveUninitialized: false,
+    cookie: { ...cookie, maxAge: sessionLifetime },
+  }))
+  app.use('/auth', createAuthRouter(db, cookie))
+
+  app.use((_request, _response, next) => {
+    next(Object.assign(new Error('Not Found'), { status: 404 }))
+  })
+  app.use(handleError)
+
+  return app
+}

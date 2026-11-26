@@ -36,8 +36,7 @@ const demoAccounts = [
 ] as const
 
 const hour = 60 * 60 * 1000
-const databasePath = process.env.DATABASE_PATH?.trim() || 'squadup.sqlite'
-const db = openDatabase(databasePath)
+const db = openDatabase()
 
 try {
   migrate(db, { migrationsFolder: './drizzle' })
@@ -90,7 +89,7 @@ try {
     return imported
   }, { behavior: 'immediate' })
 
-  console.log(`Database ready at ${databasePath}. Imported ${importedGames} games.`)
+  console.log(`Database ready at ${db.$client.name}. Imported ${importedGames} games.`)
 } finally {
   db.$client.close()
 }

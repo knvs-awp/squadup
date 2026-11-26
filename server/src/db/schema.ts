@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
-import { check, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import type { SessionData } from 'express-session'
 
 export const users = sqliteTable('users', {
   id: integer('id').primaryKey(),
@@ -31,4 +32,12 @@ export const squads = sqliteTable('squads', {
   check('squads_player_limit_check', sql`typeof(${table.playerLimit}) = 'integer' and ${table.playerLimit} between 2 and 10`),
   check('squads_status_check', sql`${table.status} in ('active', 'cancelled')`),
   check('squads_time_check', sql`${table.endsAt} > ${table.startsAt}`),
+])
+
+export const sessions = sqliteTable('sessions', {
+  id: text('id').primaryKey(),
+  data: text('data', { mode: 'json' }).$type<SessionData>().notNull(),
+  expiresAt: integer('expires_at').notNull(),
+}, (table) => [
+  index('sessions_expires_at_index').on(table.expiresAt),
 ])

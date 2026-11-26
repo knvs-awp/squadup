@@ -40,7 +40,7 @@ SquadUp is a full-stack project for Advanced Web Frameworks. It helps players fi
 
 ## Authentication and security
 
-- Implement authentication in Express with `express-session`, an `HttpOnly` cookie, and sessions stored in SQLite. Hash passwords with bcrypt.
+- Implement local authentication in Express with `express-session`, an `HttpOnly` cookie, and sessions stored in SQLite. Hash passwords with bcrypt.
 - Check host ownership and user roles on every protected route.
 - Keep `.env` out of Git and commit `.env.example`. Use parameterized queries through Drizzle, enable Helmet, and rate-limit login requests.
 
@@ -60,10 +60,10 @@ Finish and test each step before moving on.
 1. Set up the repository and a stock React and TypeScript client.
 2. Set up Express and TypeScript, the health endpoint, the central error handler, and `.env.example`.
 3. Add the Drizzle schema and migrations. Seed FreeToGame games, demo users, and squads.
+4. Add login, logout, the current-user endpoint, session storage, and tests for unauthenticated requests (401).
 
 ### To-do
 
-4. Add login, logout, the current-user endpoint, session storage, and tests for unauthenticated requests (401).
 5. Build the squad API for creating, viewing, updating, cancelling, joining, and leaving squads. Enforce the business rules, including the host’s ability to remove players, and test errors (400, 403, and 409).
 6. Add server-side pagination, filtering, and sorting for squads and games.
 7. Set up the client router, Astryx UI, login screen, and authentication context.

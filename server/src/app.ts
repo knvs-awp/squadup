@@ -4,7 +4,7 @@ import session from 'express-session'
 import helmet from 'helmet'
 import { createAuthRouter } from './auth/router.js'
 import { requireUser } from './auth/user.js'
-import { browseGames } from './browse.js'
+import { browseGameFilters, browseGames } from './browse.js'
 import { sessionCookieName, sessionLifetime, SqliteSessionStore } from './auth/session.js'
 import type { openDatabase } from './db/connection.js'
 import { HttpError } from './http-error.js'
@@ -59,6 +59,9 @@ export function createApp({ db, sessionSecret, secureCookies = false }: AppOptio
   app.use('/auth', createAuthRouter(db, cookie))
   app.get('/games', requireUser(db), (request, response) => {
     response.json(browseGames(db, request.query))
+  })
+  app.get('/games/filters', requireUser(db), (_request, response) => {
+    response.json(browseGameFilters(db))
   })
   app.use('/squads', createSquadRouter(db))
 

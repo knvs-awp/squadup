@@ -55,6 +55,14 @@ describe('browse', () => {
     expect(literal.body.games).to.have.length(1)
   })
 
+  it('lists distinct filter options, splitting cross-platform catalog entries', async () => {
+    await request(app).get('/games/filters').expect(401)
+    await agent.get('/games/filters').expect(200, {
+      genres: ['Shooter', 'Strategy'],
+      platforms: ['PC (Windows)', 'Web Browser'],
+    })
+  })
+
   it('sorts games before paging and keeps the total on an empty page', async () => {
     const query = { sort: 'title', order: 'desc', pageSize: 1 }
     const first = await agent.get('/games').query(query).expect(200)

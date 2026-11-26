@@ -1,6 +1,6 @@
-import { and, eq, gt, lt, ne, or, sql } from 'drizzle-orm'
+import { and, eq, gt, inArray, lt, ne, or, sql } from 'drizzle-orm'
 import type { openDatabase } from '../db/connection.js'
-import { games, squads } from '../db/schema.js'
+import { games, squads, users } from '../db/schema.js'
 import { HttpError } from '../http-error.js'
 
 type Database = ReturnType<typeof openDatabase>
@@ -75,14 +75,21 @@ export function createSquadService(db: Database) {
 
   return {
     get(id: number) {
-      return viewSquad(findSquad(db, id))
+      return db.transaction((tx) => {
+        const squad = viewSquad(findSquad(tx, id))
+        const game = tx.select().from(games).where(eq(games.id, squad.gameId)).get()
+        const players = tx.select({ id: users.id, username: users.username }).from(users)
+          .where(inArray(users.id, squad.playerIds)).all()
+        return { ...squad, game, players }
+      })
     },
 
     listMine(userId: number) {
-      return db.select().from(squads).where(or(
-        eq(squads.hostId, userId),
-        sql`exists (select 1 from json_each(${squads.joinedPlayerIds}) as player where player.value = ${userId})`,
-      )).orderBy(squads.startsAt, squads.id).all().map(viewSquad)
+      return db.select({ squad: squads, game: games }).from(squads)
+        .innerJoin(games, eq(squads.gameId, games.id)).where(or(
+          eq(squads.hostId, userId),
+          sql`exists (select 1 from json_each(${squads.joinedPlayerIds}) as player where player.value = ${userId})`,
+        )).orderBy(squads.startsAt, squads.id).all().map(({ squad, game }) => ({ ...viewSquad(squad), game }))
     },
 
     create(hostId: number, input: SquadInput) {

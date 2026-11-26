@@ -55,8 +55,8 @@ Send the session cookie from login with each squad request. Create and update ac
 | Method and path | Result |
 | --- | --- |
 | `POST /squads` | Creates a squad and returns `201` with `{ squad }`. |
-| `GET /squads/mine` | Returns `{ squads }` for the signed-in player, including past and cancelled squads they host or are in. |
-| `GET /squads/:id` | Returns `{ squad }` for a squad by ID. |
+| `GET /squads/mine` | Returns `{ squads }` for the signed-in player, including past and cancelled squads they host or are in. Each squad includes its game. |
+| `GET /squads/:id` | Returns `{ squad }` for a squad by ID, with its game and roster usernames. |
 | `PATCH /squads/:id` | Lets the host edit a squad and returns `{ squad }`. |
 | `POST /squads/:id/cancel` | Lets the host cancel the squad and returns `{ squad }`. |
 | `POST /squads/:id/join` | Adds the signed-in player and returns `{ squad }`. |
@@ -75,6 +75,8 @@ Use the login session cookie for both browse endpoints. Results default to page 
 | --- | --- | --- |
 | `GET /games` | `search` matches part of a title. `genre` and `platform` match a catalog value, including individual platforms on cross-platform games. | `title` (default), `genre`, `platform` |
 | `GET /squads` | `gameId`, `genre`, `platform`, `date` (UTC start date in `YYYY-MM-DD`), `minSpots` (minimum remaining places) | `startsAt` (default), `title`, `availableSpots` |
+
+`GET /games/filters` returns the catalog’s `genres` and `platforms` for the filter controls.
 
 For example, `GET /squads?minSpots=2&sort=availableSpots&order=desc` lists upcoming active squads with room for two players, largest openings first. Each result includes its game and available spot count. `GET /games?search=arena&pageSize=5` returns up to five matching games.
 

@@ -41,6 +41,14 @@ function pagination(page: number, pageSize: number, total: number) {
   return { page, pageSize, total, totalPages: Math.ceil(total / pageSize) }
 }
 
+export function browseGameFilters(db: Database) {
+  const catalog = db.selectDistinct({ genre: games.genre, platform: games.platform }).from(games).all()
+  const genres = [...new Set(catalog.map((game) => game.genre))].sort()
+  const platforms = [...new Set(catalog.flatMap((game) => game.platform.split(',').map((value) => value.trim())))]
+    .filter(Boolean).sort()
+  return { genres, platforms }
+}
+
 export function browseGames(db: Database, query: unknown) {
   const parsed = gameParams.safeParse(query)
   if (!parsed.success) throw new HttpError(400, 'Invalid game browse parameters')

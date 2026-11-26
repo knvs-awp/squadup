@@ -67,10 +67,12 @@ describe('squads', () => {
 
     const detail = await host.get(path).expect(200)
     expect(detail.body.squad).to.deep.include({ ...squadInput(), hostId: 1, playerIds: [1], status: 'active' })
+    expect(detail.body.squad.game).to.include({ id: 10, title: 'Test Game' })
+    expect(detail.body.squad.players).to.deep.equal([{ id: 1, username: 'host' }])
 
     const updated = await host.patch(path).send({ title: 'Late ranked', playerLimit: 4 }).expect(200)
     expect(updated.body.squad).to.include({ title: 'Late ranked', playerLimit: 4 })
-    await host.get('/squads/mine').expect(200, { squads: [updated.body.squad] })
+    await host.get('/squads/mine').expect(200, { squads: [{ ...updated.body.squad, game: detail.body.squad.game }] })
     await host.post(`${path}/leave`).expect(409, { error: 'The host can only cancel the squad' })
   })
 
@@ -103,7 +105,10 @@ describe('squads', () => {
 
     const joined = await player.post(`${path}/join`).expect(200)
     expect(joined.body.squad.playerIds).to.deep.equal([1, 2])
-    await player.get('/squads/mine').expect(200, { squads: [joined.body.squad] })
+    const mine = await player.get('/squads/mine').expect(200)
+    expect(mine.body.squads).to.have.length(1)
+    expect(mine.body.squads[0]).to.deep.include(joined.body.squad)
+    expect(mine.body.squads[0].game.title).to.equal('Test Game')
     await player.post(`${path}/join`).expect(409, { error: 'You are already in this squad' })
     await player.patch(path).send({ title: 'not the host' }).expect(403)
     await player.post(`${path}/cancel`).expect(403)

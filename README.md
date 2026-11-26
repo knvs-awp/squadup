@@ -16,6 +16,8 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
+Start the API in a separate terminal, then open `http://localhost:5173` and sign in with a demo account. Vite proxies `/api` requests to `http://127.0.0.1:3000` during development and local preview. If you change the API port, set `API_TARGET` in `client/.env.local` to the API origin.
+
 ### API
 
 From the project root, run these commands in a separate terminal on first setup.

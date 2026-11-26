@@ -1,15 +1,163 @@
+@import '@astryxdesign/theme-neutral/fonts.css';
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+@import '@astryxdesign/theme-neutral/theme.css';
+
 :root {
-  color-scheme: light dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
+  color-scheme: light;
+  font-family: var(--font-family-body, system-ui, sans-serif);
+  color: #191a24;
+  background: #faf9f7;
 }
 
 body {
   margin: 0;
 }
 
-.placeholder {
-  max-width: 560px;
+.login {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
+  min-height: 100dvh;
+}
+
+.login-brand {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(2rem, 6vw, 6rem);
+  color: #fff8f3;
+  background: #221a35;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.brand-mark {
+  width: 1rem;
+  height: 1rem;
+  margin-inline-end: 0.2rem;
+  border: 2px solid currentColor;
+  border-radius: 0.25rem;
+  box-shadow: 0.26rem 0.26rem #f59978;
+  transform: rotate(-13deg);
+}
+
+.login-brand .wordmark {
+  position: absolute;
+  inset-block-start: clamp(2rem, 6vw, 5rem);
+}
+
+.brand-message {
+  margin-block: 4rem;
+  color: inherit;
+  font-size: clamp(2.75rem, 5.3vw, 6rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.075em;
+}
+
+.brand-message span {
+  color: #f59978;
+}
+
+.brand-pattern {
+  position: absolute;
+  z-index: -1;
+  width: min(54vw, 48rem);
+  aspect-ratio: 1;
+  inset-block-end: -40%;
+  inset-inline-end: -20%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 30px, #f599783a 31px 32px);
+}
+
+.login-panel,
+.session-status {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+}
+
+.login-content {
+  width: min(100%, 24rem);
+}
+
+.login-content h1,
+.home-content h1 {
+  margin: 0 0 2rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+}
+
+.login-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.form-error {
+  margin: 0;
+  color: #a02737;
+}
+
+.session-status {
+  min-height: 100dvh;
+  align-content: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.session-status h1,
+.session-status p {
+  margin: 0;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem clamp(1.25rem, 5vw, 4rem);
+  border-bottom: 1px solid #dfdce5;
+  background: #fff;
+}
+
+.home-content {
+  max-width: 80rem;
   margin: 0 auto;
-  padding: 16px;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+
+@media (max-width: 700px) {
+  .login {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .login-brand {
+    padding: 1.75rem;
+  }
+
+  .login-brand .wordmark {
+    position: static;
+  }
+
+  .brand-message {
+    margin: 1.5rem 0 0;
+    font-size: clamp(2rem, 9vw, 3rem);
+  }
+
+  .login-panel {
+    align-items: start;
+    padding: 2.5rem 1.75rem;
+  }
 }

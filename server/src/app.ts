@@ -3,6 +3,8 @@ import express, { type ErrorRequestHandler } from 'express'
 import session from 'express-session'
 import helmet from 'helmet'
 import { createAuthRouter } from './auth/router.js'
+import { requireUser } from './auth/user.js'
+import { browseGames } from './browse.js'
 import { sessionCookieName, sessionLifetime, SqliteSessionStore } from './auth/session.js'
 import type { openDatabase } from './db/connection.js'
 import { HttpError } from './http-error.js'
@@ -55,6 +57,9 @@ export function createApp({ db, sessionSecret, secureCookies = false }: AppOptio
     cookie: { ...cookie, maxAge: sessionLifetime },
   }))
   app.use('/auth', createAuthRouter(db, cookie))
+  app.get('/games', requireUser(db), (request, response) => {
+    response.json(browseGames(db, request.query))
+  })
   app.use('/squads', createSquadRouter(db))
 
   app.use((_request, _response, next) => {

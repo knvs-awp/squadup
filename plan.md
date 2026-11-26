@@ -62,10 +62,10 @@ Finish and test each step before moving on.
 3. Add the Drizzle schema and migrations. Seed FreeToGame games, demo users, and squads.
 4. Add login, logout, the current-user endpoint, session storage, and tests for unauthenticated requests (401).
 5. Build the squad API for creating, viewing, updating, cancelling, joining, and leaving squads. Make sure each operation follows the business rules, including the host’s ability to remove players. Test errors (400, 403, and 409).
+6. Add server-side pagination, filtering, and sorting for squads and games.
 
 ### To-do
 
-6. Add server-side pagination, filtering, and sorting for squads and games.
 7. Set up the client router, Astryx UI, login screen, and authentication context.
 8. Build the squad browsing, details, creation and editing, and **My squads** screens. Add the game picker.
 9. Allow admins to remove any squad.

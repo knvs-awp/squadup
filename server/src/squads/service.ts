@@ -12,7 +12,7 @@ function playerIds(squad: Pick<Squad, 'hostId' | 'joinedPlayerIds'>) {
   return [squad.hostId, ...squad.joinedPlayerIds]
 }
 
-function viewSquad(squad: Squad) {
+export function viewSquad(squad: Squad) {
   const { joinedPlayerIds, ...fields } = squad
   return { ...fields, playerIds: playerIds(squad) }
 }

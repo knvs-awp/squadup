@@ -1,6 +1,7 @@
 import { Router, type Response } from 'express'
 import { z } from 'zod'
-import { findCurrentUser } from '../auth/user.js'
+import { requireUser } from '../auth/user.js'
+import { browseSquads } from '../browse.js'
 import type { openDatabase } from '../db/connection.js'
 import { HttpError } from '../http-error.js'
 import { createSquadService } from './service.js'
@@ -29,12 +30,10 @@ export function createSquadRouter(db: ReturnType<typeof openDatabase>) {
   const router = Router()
   const service = createSquadService(db)
 
-  router.use((request, response: SquadResponse, next) => {
-    response.set('Cache-Control', 'no-store')
-    const user = findCurrentUser(db, request.session.userId)
-    if (!user) throw new HttpError(401, 'Unauthorized')
-    response.locals.userId = user.id
-    next()
+  router.use(requireUser(db))
+
+  router.get('/', (request, response) => {
+    response.json(browseSquads(db, request.query))
   })
 
   router.post('/', (request, response: SquadResponse) => {

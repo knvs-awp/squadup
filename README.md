@@ -63,6 +63,19 @@ Send the session cookie from login with each squad request. Create and update ac
 
 Each squad includes a `playerIds` array with the host first. The host counts toward the player limit of 2 to 10. The additional player IDs are stored on the squad. SQLite transactions keep roster and schedule checks consistent with each write.
 
+### Browse API
+
+I considered cursor-based pagination for scrolling through a long list of squads. I chose offset-based pagination here because the game catalog is small and the client can jump directly to any numbered page of filtered results.
+
+Use the login session cookie for both browse endpoints. Results default to page 1 with 20 items per page. Set `pageSize` from 1 to 100 and `order` to `asc` or `desc`. Each response includes `pagination` with `page`, `pageSize`, `total`, and `totalPages`. Totals count all matches across pages.
+
+| Endpoint | Filters | Sort fields |
+| --- | --- | --- |
+| `GET /games` | `search` matches part of a title. `genre` and `platform` match a catalog value, including individual platforms on cross-platform games. | `title` (default), `genre`, `platform` |
+| `GET /squads` | `gameId`, `genre`, `platform`, `date` (UTC start date in `YYYY-MM-DD`), `minSpots` (minimum remaining places) | `startsAt` (default), `title`, `availableSpots` |
+
+For example, `GET /squads?minSpots=2&sort=availableSpots&order=desc` lists upcoming active squads with room for two players, largest openings first. Each result includes its game and available spot count. `GET /games?search=arena&pageSize=5` returns up to five matching games.
+
 ### Database
 
 `npm run db:setup` applies the Drizzle migrations and seeds the local SQLite file. On the first run it imports the FreeToGame catalog and creates demo accounts plus one upcoming and one past squad. Run the same command again after pulling new migrations. Existing seed rows are kept.

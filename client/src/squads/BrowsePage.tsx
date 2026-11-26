@@ -46,6 +46,7 @@ export function BrowsePage() {
           <h1>Find your squad.</h1>
           <p>Pick a game and find a time to play.</p>
         </div>
+        <Link className="action-link" to="/squads/new">Create squad</Link>
       </section>
 
       <section className="squad-filters surface" aria-label="Squad filters">
@@ -119,7 +120,7 @@ export function MySquadsPage() {
 
   return (
     <section className="results">
-      <div className="section-heading"><h1>My squads</h1></div>
+      <div className="section-heading"><h1>My squads</h1><Link className="action-link" to="/squads/new">Create squad</Link></div>
       <QueryFeedback pending={mine.isPending} error={mine.error} retry={() => void mine.refetch()} />
       {mine.data && (mine.data.squads.length === 0
         ? <div className="surface panel-message">

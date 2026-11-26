@@ -77,7 +77,30 @@
   color: #e2d8ea;
 }
 
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.65rem;
+  background: #221a35;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.browse-intro .action-link {
+  background: #f59978;
+  color: #24182b;
+}
+
+.action-link:hover {
+  box-shadow: 0 0 0 2px #805a9f;
+}
+
 .app-nav a:focus-visible,
+.action-link:focus-visible,
 .game-option:focus-visible,
 .squad-card h2 a:focus-visible {
   outline: 2px solid #795293;
@@ -101,7 +124,9 @@
   gap: 0.75rem;
 }
 
-.filter-field {
+.filter-field,
+.squad-form > label,
+.form-dates label {
   display: grid;
   align-content: start;
   gap: 0.35rem;
@@ -110,9 +135,29 @@
 .filter-grid label,
 .squad-form > label,
 .form-dates label,
+.game-field legend {
+  color: #332d3d;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
 .filter-grid select,
 .filter-grid input,
 .form-dates input,
+.squad-form > label input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.65rem;
+  border: 1px solid #c6bdcf;
+  border-radius: 0.5rem;
+  background-color: #fff;
+  color: #221a35;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
 .filter-grid select {
   appearance: none;
   padding-inline-end: 2rem;
@@ -169,6 +214,11 @@
 .squad-card-body,
 .detail-body,
 .roster,
+.squad-form-surface {
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  overflow-wrap: anywhere;
+}
+
 .squad-card h2 {
   margin: 0.45rem 0;
   font-size: 1.25rem;
@@ -284,6 +334,10 @@
 }
 
 .detail-layout,
+.squad-form-surface {
+  margin-top: 1rem;
+}
+
 .detail-layout {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
@@ -303,7 +357,8 @@
   margin: 0.65rem 0;
 }
 
-.schedule {
+.schedule,
+.form-dates {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
@@ -332,6 +387,27 @@
   color: #5e566a;
 }
 
+.squad-form-page {
+  max-width: 45rem;
+  margin: 0 auto;
+}
+
+.squad-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.game-field {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.game-field legend {
+  margin-bottom: 0.35rem;
+}
+
 @media (max-width: 720px) {
   .app-header {
     flex-wrap: wrap;
@@ -347,7 +423,8 @@
     display: none;
   }
 
-  .detail-layout {
+  .detail-layout,
+  .form-dates {
     grid-template-columns: 1fr;
   }
 }

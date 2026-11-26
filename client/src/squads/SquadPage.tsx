@@ -49,6 +49,9 @@ export function SquadPage() {
               <div><dt>Ends</dt><dd><time dateTime={squad.endsAt}>{formatSchedule(squad.endsAt)}</time></dd></div>
             </dl>
             <div className="squad-actions">
+              {isHost && (state === 'Open' || state === 'Full') && (
+                <Link className="action-link" to={`/squads/${id}/edit`}>Edit squad</Link>
+              )}
               {isHost && squad.status === 'active' && (
                 <Button label="Cancel squad" variant="destructive" isDisabled={busy}
                   onClick={() => { if (window.confirm('Cancel this squad?')) act('cancel') }} />

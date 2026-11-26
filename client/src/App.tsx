@@ -4,6 +4,7 @@ import { Link, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
 import { useAuth, type User } from './auth'
 import { LoginPage } from './LoginPage'
 import { BrowsePage, MySquadsPage } from './squads/BrowsePage'
+import { EditSquadPage, SquadForm } from './squads/SquadForm'
 import { SquadPage } from './squads/SquadPage'
 import './squads/screens.css'
 
@@ -74,7 +75,9 @@ export default function App() {
       <Route element={user ? <SignedInLayout user={user} /> : <Navigate to="/login" replace />}>
         <Route index element={<BrowsePage />} />
         <Route path="/my-squads" element={<MySquadsPage />} />
+        <Route path="/squads/new" element={<SquadForm />} />
         <Route path="/squads/:id" element={<SquadPage />} />
+        <Route path="/squads/:id/edit" element={<EditSquadPage />} />
       </Route>
       <Route path="*" element={<Navigate to={user ? '/' : '/login'} replace />} />
     </Routes>

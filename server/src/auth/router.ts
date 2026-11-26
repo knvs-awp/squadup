@@ -7,12 +7,12 @@ import { z } from 'zod'
 import type { openDatabase } from '../db/connection.js'
 import { users } from '../db/schema.js'
 import { sessionCookieName } from './session.js'
+import { findCurrentUser, publicUserFields } from './user.js'
 
 const loginInput = z.object({
   username: z.string().trim().min(1).max(100),
   password: z.string().min(1).max(72).refine((value) => Buffer.byteLength(value, 'utf8') <= 72),
 })
-const publicUserFields = { id: users.id, username: users.username, role: users.role }
 const dummyHash = hashSync('unused-login-password', 10)
 
 export function createAuthRouter(db: ReturnType<typeof openDatabase>, cookie: CookieOptions) {
@@ -53,9 +53,7 @@ export function createAuthRouter(db: ReturnType<typeof openDatabase>, cookie: Co
   })
 
   router.get('/me', (request, response) => {
-    const { userId } = request.session
-    const user = userId === undefined ? undefined : db.select(publicUserFields).from(users)
-      .where(eq(users.id, userId)).get()
+    const user = findCurrentUser(db, request.session.userId)
 
     if (!user) {
       response.status(401).json({ error: 'Unauthorized' })

@@ -1,0 +1,1 @@
+ALTER TABLE `squads` ADD `joined_player_ids` text DEFAULT '[]' NOT NULL;

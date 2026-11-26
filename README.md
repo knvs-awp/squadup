@@ -44,7 +44,24 @@ The API defaults to port `3000`. Set `PORT` in `server/.env` to use a different 
 | `GET /auth/me` | Returns the signed-in user with the session cookie, or `401` when signed out. |
 | `POST /auth/logout` | Ends the session and returns `204`. |
 
-Login and the current-user endpoint return an object such as `{ "user": { "id": 1, "username": "demo-alex", "role": "player" } }`. Run `npm test` from `server` to exercise authentication against an in-memory SQLite database.
+Login and the current-user endpoint return an object such as `{ "user": { "id": 1, "username": "demo-alex", "role": "player" } }`. Run `npm test` from `server` to exercise the API against an in-memory SQLite database.
+
+### Squads API
+
+Send the session cookie from login with each squad request. Create and update accept `gameId`, `title`, `startsAt`, `endsAt`, and `playerLimit`. Send times as ISO 8601 strings with a time zone, such as `2026-12-04T20:00:00-05:00`. All five fields are required on create, and updates accept any subset.
+
+| Method and path | Result |
+| --- | --- |
+| `POST /squads` | Creates a squad and returns `201` with `{ squad }`. |
+| `GET /squads/mine` | Returns `{ squads }` for the signed-in player, including past and cancelled squads they host or are in. |
+| `GET /squads/:id` | Returns `{ squad }` for a squad by ID. |
+| `PATCH /squads/:id` | Lets the host edit a squad and returns `{ squad }`. |
+| `POST /squads/:id/cancel` | Lets the host cancel the squad and returns `{ squad }`. |
+| `POST /squads/:id/join` | Adds the signed-in player and returns `{ squad }`. |
+| `POST /squads/:id/leave` | Removes the signed-in player and returns `{ squad }`. |
+| `DELETE /squads/:id/players/:playerId` | Lets the host remove a player and returns `{ squad }`. |
+
+Each squad includes a `playerIds` array with the host first. The host counts toward the player limit of 2 to 10. The additional player IDs are stored on the squad. SQLite transactions keep roster and schedule checks consistent with each write.
 
 ### Database
 

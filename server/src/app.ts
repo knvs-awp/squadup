@@ -5,6 +5,8 @@ import helmet from 'helmet'
 import { createAuthRouter } from './auth/router.js'
 import { sessionCookieName, sessionLifetime, SqliteSessionStore } from './auth/session.js'
 import type { openDatabase } from './db/connection.js'
+import { HttpError } from './http-error.js'
+import { createSquadRouter } from './squads/router.js'
 
 const handleError: ErrorRequestHandler = (error: unknown, _request, response, next) => {
   if (response.headersSent) {
@@ -21,7 +23,10 @@ const handleError: ErrorRequestHandler = (error: unknown, _request, response, ne
     console.error(error)
   }
 
-  response.status(statusCode).json({ error: STATUS_CODES[statusCode] ?? 'Request failed' })
+  const message = error instanceof HttpError && statusCode < 500
+    ? error.message
+    : STATUS_CODES[statusCode] ?? 'Request failed'
+  response.status(statusCode).json({ error: message })
 }
 
 interface AppOptions {
@@ -50,6 +55,7 @@ export function createApp({ db, sessionSecret, secureCookies = false }: AppOptio
     cookie: { ...cookie, maxAge: sessionLifetime },
   }))
   app.use('/auth', createAuthRouter(db, cookie))
+  app.use('/squads', createSquadRouter(db))
 
   app.use((_request, _response, next) => {
     next(Object.assign(new Error('Not Found'), { status: 404 }))

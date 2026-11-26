@@ -15,6 +15,13 @@
       "when": 1795673054976,
       "tag": "0001_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795677304868,
+      "tag": "0002_squad_players",
+      "breakpoints": true
     }
   ]
 }

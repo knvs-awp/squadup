@@ -28,6 +28,7 @@ export const squads = sqliteTable('squads', {
   endsAt: integer('ends_at', { mode: 'timestamp_ms' }).notNull(),
   playerLimit: integer('player_limit').notNull(),
   status: text('status', { enum: ['active', 'cancelled'] }).notNull().default('active'),
+  joinedPlayerIds: text('joined_player_ids', { mode: 'json' }).$type<number[]>().notNull().default(sql`'[]'`),
 }, (table) => [
   check('squads_player_limit_check', sql`typeof(${table.playerLimit}) = 'integer' and ${table.playerLimit} between 2 and 10`),
   check('squads_status_check', sql`${table.status} in ('active', 'cancelled')`),

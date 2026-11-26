@@ -1,10 +1,5 @@
-import { existsSync } from 'node:fs'
-import { loadEnvFile } from 'node:process'
+import './env.js'
 import { app } from './app.js'
-
-if (existsSync('.env')) {
-  loadEnvFile('.env')
-}
 
 const port = Number(process.env.PORT ?? '3000')
 

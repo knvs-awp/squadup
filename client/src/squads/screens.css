@@ -1,0 +1,353 @@
+.app-header .wordmark {
+  color: #221a35;
+  text-decoration: none;
+}
+
+.app-nav,
+.account,
+.section-heading,
+.card-meta,
+.card-footer,
+.squad-actions,
+.picker-selection,
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.app-nav {
+  justify-self: center;
+}
+
+.app-nav a {
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.5rem;
+  color: #4d455c;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-nav a[aria-current="page"] {
+  background: #ede8f4;
+  color: #221a35;
+}
+
+.account {
+  justify-content: flex-end;
+}
+
+.account > span {
+  overflow-wrap: anywhere;
+  color: #5e566a;
+  font-size: 0.875rem;
+}
+
+.surface {
+  border: 1px solid #e5e0e8;
+  border-radius: 0.9rem;
+  background: #fff;
+}
+
+.browse-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  overflow: hidden;
+  border-radius: 1rem;
+  background-color: #221a35;
+  background-image: repeating-radial-gradient(circle at 95% 155%, transparent 0 29px, #f5997828 30px 31px);
+  color: #fff8f3;
+}
+
+.browse-intro h1,
+.browse-intro p {
+  color: inherit;
+}
+
+.browse-intro h1 {
+  margin: 0 0 0.65rem;
+}
+
+.browse-intro p {
+  margin: 0;
+  color: #e2d8ea;
+}
+
+.app-nav a:focus-visible,
+.game-option:focus-visible,
+.squad-card h2 a:focus-visible {
+  outline: 2px solid #795293;
+  outline-offset: 3px;
+}
+
+.squad-filters,
+.results {
+  margin-top: 1.5rem;
+}
+
+.squad-filters {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+}
+
+.filter-field {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+}
+
+.filter-grid label,
+.squad-form > label,
+.form-dates label,
+.filter-grid select,
+.filter-grid input,
+.form-dates input,
+.filter-grid select {
+  appearance: none;
+  padding-inline-end: 2rem;
+  background-image: linear-gradient(45deg, transparent 50%, #51455f 50%),
+    linear-gradient(135deg, #51455f 50%, transparent 50%);
+  background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.section-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.section-heading h1,
+.section-heading h2 {
+  margin: 0;
+}
+
+.squad-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.squad-card {
+  overflow: hidden;
+  border: 1px solid #e5e0e8;
+  border-radius: 0.9rem;
+  background: #fff;
+}
+
+.squad-cover,
+.detail-cover,
+.game-option-cover {
+  overflow: hidden;
+  background: linear-gradient(135deg, #221a35, #654b78);
+}
+
+.squad-cover {
+  aspect-ratio: 16 / 8;
+}
+
+.squad-cover img,
+.detail-cover img,
+.game-option-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.squad-card-body,
+.detail-body,
+.roster,
+.squad-card h2 {
+  margin: 0.45rem 0;
+  font-size: 1.25rem;
+}
+
+.squad-card h2 a,
+.back-link {
+  color: #2a1d39;
+}
+
+.squad-card p {
+  margin-block: 0.65rem;
+}
+
+.card-meta,
+.card-footer,
+.schedule dt,
+.roster p,
+.game-option small {
+  color: #5e566a;
+  font-size: 0.875rem;
+}
+
+.card-meta,
+.card-footer {
+  justify-content: space-between;
+}
+
+.card-footer {
+  padding-top: 0.75rem;
+  border-top: 1px solid #eeeaf1;
+}
+
+.pill {
+  flex-shrink: 0;
+  padding: 0.2rem 0.55rem;
+  border-radius: 1rem;
+  background: #eeeaf1;
+  color: #51445e;
+  font-weight: 650;
+}
+
+.pill-open {
+  background: #e7f3e7;
+  color: #285130;
+}
+
+.panel-message {
+  padding: 1.25rem;
+}
+
+.panel-message button {
+  margin-top: 0.75rem;
+}
+
+.pager {
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.picker-selection,
+.squad-actions {
+  flex-wrap: wrap;
+}
+
+.picker-results {
+  padding-top: 0.75rem;
+}
+
+.game-options,
+.roster ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.game-option {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.45rem;
+  border: 1px solid #e5e0e8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #221a35;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.game-option:hover {
+  border-color: #795293;
+  background: #f7f2fa;
+}
+
+.game-option small {
+  display: block;
+  line-height: 1.25;
+}
+
+.game-option-cover {
+  flex: 0 0 3rem;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.25rem;
+}
+
+.detail-layout,
+.detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.detail-summary {
+  overflow: hidden;
+}
+
+.detail-cover {
+  aspect-ratio: 16 / 7;
+}
+
+.detail-body h1 {
+  margin: 0.65rem 0;
+}
+
+.schedule {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.schedule dd {
+  margin: 0.2rem 0 0;
+}
+
+.roster h2 {
+  margin: 0;
+}
+
+.roster li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid #eeeaf1;
+}
+
+.roster li small {
+  margin-inline-start: 0.65rem;
+  color: #5e566a;
+}
+
+@media (max-width: 720px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .app-nav {
+    order: 1;
+    width: 100%;
+  }
+
+  .account > span {
+    display: none;
+  }
+
+  .detail-layout {
+    grid-template-columns: 1fr;
+  }
+}

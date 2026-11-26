@@ -1,0 +1,134 @@
+import { Button } from '@astryxdesign/core/Button'
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { api } from '../api'
+import { useAuth } from '../auth'
+import { useGameFilters, type Game, type SquadResults } from './data'
+import { GamePicker } from './GamePicker'
+import { Pager, QueryFeedback, SquadCard } from './Shared'
+
+const defaultFilters = { genre: '', platform: '', date: '', minSpots: '', sort: 'startsAt:asc' }
+
+export function BrowsePage() {
+  const { user } = useAuth()
+  const options = useGameFilters()
+  const [filters, setFilters] = useState(defaultFilters)
+  const [game, setGame] = useState<Game | null>(null)
+  const [page, setPage] = useState(1)
+  const [sort, order] = filters.sort.split(':')
+  const params = new URLSearchParams({ page: String(page), pageSize: '9', sort, order })
+  if (game) params.set('gameId', String(game.id))
+  for (const key of ['genre', 'platform', 'date', 'minSpots'] as const) {
+    if (filters[key]) params.set(key, filters[key])
+  }
+  const query = params.toString()
+  const browse = useQuery({
+    queryKey: ['squads', user?.id, 'browse', query],
+    queryFn: ({ signal }) => api<SquadResults>(`/squads?${query}`, { signal }),
+  })
+
+  function changeFilter(key: keyof typeof filters, value: string) {
+    setFilters({ ...filters, [key]: value })
+    setPage(1)
+  }
+
+  function resetFilters() {
+    setFilters(defaultFilters)
+    setGame(null)
+    setPage(1)
+  }
+
+  return (
+    <>
+      <section className="browse-intro">
+        <div>
+          <h1>Find your squad.</h1>
+          <p>Pick a game and find a time to play.</p>
+        </div>
+      </section>
+
+      <section className="squad-filters surface" aria-label="Squad filters">
+        <GamePicker value={game} canClear onChange={(value) => { setGame(value); setPage(1) }} />
+        <div className="filter-grid">
+          <div className="filter-field">
+            <label htmlFor="filter-genre">Genre</label>
+            <select id="filter-genre" value={filters.genre} onChange={(e) => changeFilter('genre', e.target.value)}>
+              <option value="">All genres</option>
+              {options.data?.genres.map((genre) => <option key={genre}>{genre}</option>)}
+            </select>
+          </div>
+          <div className="filter-field">
+            <label htmlFor="filter-platform">Platform</label>
+            <select id="filter-platform" value={filters.platform} onChange={(e) => changeFilter('platform', e.target.value)}>
+              <option value="">All platforms</option>
+              {options.data?.platforms.map((platform) => <option key={platform}>{platform}</option>)}
+            </select>
+          </div>
+          <div className="filter-field">
+            <label htmlFor="filter-date">Start date (UTC)</label>
+            <input id="filter-date" type="date" value={filters.date} onChange={(e) => changeFilter('date', e.target.value)} />
+          </div>
+          <div className="filter-field">
+            <label htmlFor="filter-spots">Open spots</label>
+            <select id="filter-spots" value={filters.minSpots} onChange={(e) => changeFilter('minSpots', e.target.value)}>
+              <option value="">Any capacity</option>
+              {Array.from({ length: 9 }, (_, index) => index + 1).map((count) => (
+                <option key={count} value={count}>{count} or more</option>
+              ))}
+            </select>
+          </div>
+          <div className="filter-field">
+            <label htmlFor="filter-sort">Sort by</label>
+            <select id="filter-sort" value={filters.sort} onChange={(e) => changeFilter('sort', e.target.value)}>
+              <option value="startsAt:asc">Soonest start</option>
+              <option value="startsAt:desc">Latest start</option>
+              <option value="availableSpots:desc">Most open spots</option>
+              <option value="title:asc">Squad name</option>
+            </select>
+          </div>
+        </div>
+        {options.isError && <QueryFeedback pending={false} error={options.error} retry={() => void options.refetch()} />}
+      </section>
+
+      <section className="results" aria-label="Upcoming squads">
+        <div className="section-heading">
+          <h2>Upcoming squads</h2>
+          <Button label="Reset filters" variant="ghost" onClick={resetFilters} />
+        </div>
+        <QueryFeedback pending={browse.isPending} error={browse.error} retry={() => void browse.refetch()} />
+        {browse.data && <>
+          {browse.data.squads.length === 0
+            ? <p className="surface panel-message" role="status">No squads match these filters.</p>
+            : <div className="squad-grid">{browse.data.squads.map((squad) => (
+              <SquadCard key={squad.id} squad={squad} userId={user!.id} />
+            ))}</div>}
+          <Pager pagination={browse.data.pagination} onPage={setPage} />
+        </>}
+      </section>
+    </>
+  )
+}
+
+export function MySquadsPage() {
+  const { user } = useAuth()
+  const mine = useQuery({
+    queryKey: ['squads', user?.id, 'mine'],
+    queryFn: ({ signal }) => api<Pick<SquadResults, 'squads'>>('/squads/mine', { signal }),
+  })
+
+  return (
+    <section className="results">
+      <div className="section-heading"><h1>My squads</h1></div>
+      <QueryFeedback pending={mine.isPending} error={mine.error} retry={() => void mine.refetch()} />
+      {mine.data && (mine.data.squads.length === 0
+        ? <div className="surface panel-message">
+          <p>You haven’t joined or created any squads yet.</p>
+          <Link to="/">Browse squads</Link>
+        </div>
+        : <div className="squad-grid">{mine.data.squads.map((squad) => (
+          <SquadCard key={squad.id} squad={squad} userId={user!.id} />
+        ))}</div>)}
+    </section>
+  )
+}

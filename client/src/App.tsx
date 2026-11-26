@@ -1,10 +1,13 @@
 import { Button } from '@astryxdesign/core/Button'
 import { useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router'
+import { Link, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
 import { useAuth, type User } from './auth'
 import { LoginPage } from './LoginPage'
+import { BrowsePage, MySquadsPage } from './squads/BrowsePage'
+import { SquadPage } from './squads/SquadPage'
+import './squads/screens.css'
 
-function SignedInHome({ user }: { user: User }) {
+function SignedInLayout({ user }: { user: User }) {
   const { signOut } = useAuth()
   const [isSigningOut, setIsSigningOut] = useState(false)
   const [error, setError] = useState('')
@@ -24,18 +27,25 @@ function SignedInHome({ user }: { user: User }) {
   return (
     <>
       <header className="app-header">
-        <div className="wordmark"><span className="brand-mark" aria-hidden="true" />SquadUp</div>
-        <Button
-          label={isSigningOut ? 'Signing out' : 'Sign out'}
-          variant="secondary"
-          isLoading={isSigningOut}
-          isDisabled={isSigningOut}
-          onClick={() => void handleSignOut()}
-        />
+        <Link to="/" className="wordmark"><span className="brand-mark" aria-hidden="true" />SquadUp</Link>
+        <nav className="app-nav" aria-label="Main navigation">
+          <NavLink to="/" end>Browse squads</NavLink>
+          <NavLink to="/my-squads">My squads</NavLink>
+        </nav>
+        <div className="account">
+          <span>{user.username}</span>
+          <Button
+            label={isSigningOut ? 'Signing out' : 'Sign out'}
+            variant="secondary"
+            isLoading={isSigningOut}
+            isDisabled={isSigningOut}
+            onClick={() => void handleSignOut()}
+          />
+        </div>
       </header>
       <main className="home-content">
-        <h1>Welcome, {user.username}</h1>
         {error && <p className="form-error" role="alert">{error}</p>}
+        <Outlet />
       </main>
     </>
   )
@@ -61,7 +71,11 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
-      <Route path="/" element={user ? <SignedInHome user={user} /> : <Navigate to="/login" replace />} />
+      <Route element={user ? <SignedInLayout user={user} /> : <Navigate to="/login" replace />}>
+        <Route index element={<BrowsePage />} />
+        <Route path="/my-squads" element={<MySquadsPage />} />
+        <Route path="/squads/:id" element={<SquadPage />} />
+      </Route>
       <Route path="*" element={<Navigate to={user ? '/' : '/login'} replace />} />
     </Routes>
   )

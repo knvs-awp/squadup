@@ -24,6 +24,7 @@ describe('squads', () => {
       { id: 1, username: 'host', passwordHash },
       { id: 2, username: 'player', passwordHash },
       { id: 3, username: 'other', passwordHash },
+      { id: 4, username: 'admin', passwordHash, role: 'admin' },
     ]).run()
     db.insert(games).values({
       id: 10,
@@ -122,6 +123,39 @@ describe('squads', () => {
     expect(removed.body.squad.playerIds).to.deep.equal([1])
     await host.delete(`${path}/players/2`).expect(404)
     await host.delete(`${path}/players/1`).expect(409)
+  })
+
+  it('requires an admin session to remove a squad', async () => {
+    const host = await signIn('host')
+    const player = await signIn('player')
+    const admin = await signIn('admin')
+    const path = await create(host)
+
+    await request(app).delete(path).expect(401)
+    await host.delete(path).expect(403, { error: 'Only admins can remove squads' })
+    await player.delete(path).expect(403, { error: 'Only admins can remove squads' })
+    await admin.delete('/squads/1e2').expect(400, { error: 'Invalid squad ID' })
+    await host.get(path).expect(200)
+  })
+
+  it('removes another user’s squad from browse and member lists without reusing its ID', async () => {
+    const host = await signIn('host')
+    const player = await signIn('player')
+    const admin = await signIn('admin')
+    const path = await create(host)
+    await player.post(`${path}/join`).expect(200)
+
+    await admin.delete(path).expect(204)
+    await host.get(path).expect(404, { error: 'Squad not found' })
+    await host.get('/squads/mine').expect(200, { squads: [] })
+    await player.get('/squads/mine').expect(200, { squads: [] })
+    const browse = await player.get('/squads').expect(200)
+    expect(browse.body.squads).to.deep.equal([])
+
+    const replacement = await create(host)
+    expect(replacement).to.not.equal(path)
+    await admin.delete(path).expect(404, { error: 'Squad not found' })
+    await player.post(`${replacement}/join`).expect(200)
   })
 
   it('rejects reducing the limit below the current player count', async () => {

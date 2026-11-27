@@ -128,6 +128,12 @@ export function createSquadService(db: Database) {
       })
     },
 
+    remove(id: number, role: typeof users.$inferSelect.role) {
+      if (role !== 'admin') throw new HttpError(403, 'Only admins can remove squads')
+      const result = db.delete(squads).where(eq(squads.id, id)).run()
+      if (result.changes === 0) throw new HttpError(404, 'Squad not found')
+    },
+
     join(id: number, userId: number) {
       return changeSquad(id, (tx, squad) => {
         if (squad.status === 'cancelled') throw new HttpError(409, 'The squad was cancelled')

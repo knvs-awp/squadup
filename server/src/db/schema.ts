@@ -20,7 +20,7 @@ export const games = sqliteTable('games', {
 })
 
 export const squads = sqliteTable('squads', {
-  id: integer('id').primaryKey(),
+  id: integer('id').primaryKey({ autoIncrement: true }),
   gameId: integer('game_id').notNull().references(() => games.id),
   hostId: integer('host_id').notNull().references(() => users.id),
   title: text('title').notNull(),

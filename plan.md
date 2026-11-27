@@ -65,9 +65,9 @@ Finish and test each step before moving on.
 6. Add server-side pagination, filtering, and sorting for squads and games.
 7. Set up the client router, Astryx UI, login screen, and authentication context.
 8. Build the squad browsing, details, creation and editing, and **My squads** screens. Add the game picker.
+9. Allow admins to remove any squad.
 
 ### To-do
 
-9. Allow admins to remove any squad.
 10. Finish the loading, empty, and error states. Check accessibility and responsive layouts, update the README, and prepare the demo.
 11. Deploy with Supabase and Vercel.

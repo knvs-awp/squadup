@@ -58,12 +58,15 @@ Send the session cookie from login with each squad request. Create and update ac
 | `GET /squads/mine` | Returns `{ squads }` for the signed-in player, including past and cancelled squads they host or are in. Each squad includes its game. |
 | `GET /squads/:id` | Returns `{ squad }` for a squad by ID, with its game and roster usernames. |
 | `PATCH /squads/:id` | Lets the host edit a squad and returns `{ squad }`. |
+| `DELETE /squads/:id` | Lets an admin permanently remove any squad and returns `204`. Players receive `403`. |
 | `POST /squads/:id/cancel` | Lets the host cancel the squad and returns `{ squad }`. |
 | `POST /squads/:id/join` | Adds the signed-in player and returns `{ squad }`. |
 | `POST /squads/:id/leave` | Removes the signed-in player and returns `{ squad }`. |
 | `DELETE /squads/:id/players/:playerId` | Lets the host remove a player and returns `{ squad }`. |
 
 Each squad includes a `playerIds` array with the host first. The host counts toward the player limit of 2 to 10. The additional player IDs are stored on the squad. SQLite transactions keep roster and schedule checks consistent with each write.
+
+Admins can remove a squad from its details page. Removal takes the squad out of browse results and **My squads** for every member.
 
 ### Browse API
 

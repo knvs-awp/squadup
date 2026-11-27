@@ -22,6 +22,13 @@
       "when": 1795677304868,
       "tag": "0002_squad_players",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795836940089,
+      "tag": "0003_squad_id_autoincrement",
+      "breakpoints": true
     }
   ]
 }

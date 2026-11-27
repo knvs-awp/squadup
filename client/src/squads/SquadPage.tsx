@@ -1,6 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { formatSchedule, squadState, useSquad } from './data'
@@ -9,16 +9,33 @@ import { GameCover, QueryFeedback } from './Shared'
 export function SquadPage() {
   const { id = '' } = useParams()
   const { user } = useAuth()
+  const navigate = useNavigate()
   const query = useSquad(id)
   const queryClient = useQueryClient()
+  const squadPath = `/squads/${encodeURIComponent(id)}`
   const change = useMutation({
-    mutationFn: ({ action, method }: { action: string, method: 'POST' | 'DELETE' }) =>
-      api(`/squads/${id}/${action}`, { method }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['squads', user?.id] }),
+    mutationFn: ({ path, method }: { path: string, method: 'POST' | 'DELETE' }) => api(path, { method }),
+    onSuccess: (_result, { path }) => {
+      if (path === squadPath) {
+        queryClient.removeQueries({
+          queryKey: ['squads'],
+          predicate: ({ queryKey }) => queryKey[2] === 'detail' && queryKey[3] === id,
+        })
+        void navigate('/', { replace: true })
+        return queryClient.invalidateQueries({ queryKey: ['squads'] })
+      }
+      return queryClient.invalidateQueries({ queryKey: ['squads', user?.id] })
+    },
   })
 
   function act(action: string, method: 'POST' | 'DELETE' = 'POST') {
-    change.mutate({ action, method })
+    change.mutate({ path: `${squadPath}/${action}`, method })
+  }
+
+  function removeSquad() {
+    if (window.confirm('Permanently remove this squad?')) {
+      change.mutate({ path: squadPath, method: 'DELETE' })
+    }
   }
 
   if (!query.data) {
@@ -58,6 +75,9 @@ export function SquadPage() {
               )}
               {!isHost && joined && <Button label="Leave squad" variant="secondary" isDisabled={busy} onClick={() => act('leave')} />}
               {!joined && state === 'Open' && <Button label="Join squad" variant="primary" isDisabled={busy} onClick={() => act('join')} />}
+              {user?.role === 'admin' && (
+                <Button label="Remove squad" variant="destructive" isDisabled={busy} onClick={removeSquad} />
+              )}
             </div>
             {change.error && <p className="form-error" role="alert">{change.error.message}</p>}
             {change.isPending && <p role="status">Updating squad…</p>}

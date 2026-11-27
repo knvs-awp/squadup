@@ -12,12 +12,14 @@ export function findCurrentUser(db: ReturnType<typeof openDatabase>, userId: num
   return db.select(publicUserFields).from(users).where(eq(users.id, userId)).get()
 }
 
+export type AuthenticatedLocals = { user: NonNullable<ReturnType<typeof findCurrentUser>> }
+
 export function requireUser(db: ReturnType<typeof openDatabase>): RequestHandler {
   return (request, response, next) => {
     response.set('Cache-Control', 'no-store')
     const user = findCurrentUser(db, request.session.userId)
     if (!user) throw new HttpError(401, 'Unauthorized')
-    response.locals.userId = user.id
+    response.locals.user = user
     next()
   }
 }

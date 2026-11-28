@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { api } from '../api'
+import { api, ApiError } from '../api'
 import { useAuth } from '../auth'
 
 export type Game = {
@@ -42,8 +42,11 @@ export function useSquad(id: string) {
   return useQuery({
     queryKey: ['squads', user?.id, 'detail', id],
     queryFn: ({ signal }) => api<{ squad: SquadDetail }>(`/squads/${encodeURIComponent(id)}`, { signal }),
-    retry: false,
   })
+}
+
+export function squadUnavailable(error: Error | null) {
+  return error instanceof ApiError && (error.status === 400 || error.status === 404)
 }
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })

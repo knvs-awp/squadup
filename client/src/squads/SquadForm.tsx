@@ -3,12 +3,12 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, type SubmitErrorHandler } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
 import { api } from '../api'
 import { useAuth } from '../auth'
-import { useSquad, type Game, type SquadDetail } from './data'
+import { squadState, squadUnavailable, useSquad, type Game, type SquadDetail } from './data'
 import { GamePicker } from './GamePicker'
 import { QueryFeedback } from './Shared'
 
@@ -24,6 +24,7 @@ const squadInput = z.object({
 })
 
 type Fields = z.infer<typeof squadInput>
+const fieldOrder = ['title', 'gameId', 'startsAt', 'endsAt', 'playerLimit'] as const
 
 function forDateInput(value: string) {
   const date = new Date(value)
@@ -37,8 +38,9 @@ export function SquadForm({ squad }: { squad?: SquadDetail }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const cancelPath = squad ? '/squads/' + squad.id : '/'
-  const { control, register, setValue, handleSubmit, setError, formState: { errors, isSubmitting, dirtyFields } } = useForm<Fields>({
+  const { control, register, handleSubmit, setError, setFocus, formState } = useForm<Fields>({
     resolver: zodResolver(squadInput),
+    shouldFocusError: false,
     defaultValues: {
       title: squad?.title ?? '',
       gameId: squad?.gameId ?? 0,
@@ -47,6 +49,12 @@ export function SquadForm({ squad }: { squad?: SquadDetail }) {
       playerLimit: squad?.playerLimit ?? 4,
     },
   })
+  const { errors, isSubmitting, dirtyFields } = formState
+
+  const focusInvalidField: SubmitErrorHandler<Fields> = (errors) => {
+    const field = fieldOrder.find((name) => errors[name])
+    if (field) setFocus(field)
+  }
 
   async function submit(input: Fields) {
     const payload = {
@@ -61,7 +69,10 @@ export function SquadForm({ squad }: { squad?: SquadDetail }) {
         body: JSON.stringify(payload),
       })
       await queryClient.invalidateQueries({ queryKey: ['squads', user?.id] })
-      void navigate('/squads/' + saved.id, { replace: true })
+      void navigate('/squads/' + saved.id, {
+        replace: true,
+        state: { notice: squad ? 'Changes saved.' : 'Squad created.' },
+      })
     } catch (error) {
       setError('root', { message: error instanceof Error ? error.message : 'Could not save the squad.' })
     }
@@ -72,41 +83,49 @@ export function SquadForm({ squad }: { squad?: SquadDetail }) {
       <Link className="back-link" to={cancelPath}>{squad ? 'Squad details' : 'Browse squads'}</Link>
       <section className="surface squad-form-surface">
         <h1>{squad ? 'Edit squad' : 'Create squad'}</h1>
-        <form className="squad-form" onSubmit={handleSubmit(submit)} noValidate>
+        <form className="squad-form" onSubmit={handleSubmit(submit, focusInvalidField)} noValidate>
           <Controller name="title" control={control} render={({ field, fieldState }) => (
             <TextInput {...field} label="Squad name" width="100%" size="lg" isRequired
               status={fieldState.error && { type: 'error', message: fieldState.error.message }} />
           )} />
-          <fieldset className="game-field" aria-describedby={errors.gameId ? 'game-error' : undefined}>
+          <fieldset className="game-field">
             <legend>Game</legend>
-            <GamePicker value={game} onChange={(selected) => {
-              setGame(selected)
-              setValue('gameId', selected?.id ?? 0, { shouldDirty: true, shouldValidate: true })
-            }} />
+            <Controller name="gameId" control={control} render={({ field }) => (
+              <GamePicker value={game} triggerRef={field.ref} errorId={errors.gameId ? 'game-error' : undefined}
+                onChange={(selected) => {
+                  setGame(selected)
+                  field.onChange(selected?.id ?? 0)
+                }} />
+            )} />
             {errors.gameId && <p className="form-error" id="game-error" role="alert">{errors.gameId.message}</p>}
           </fieldset>
-          <div className="form-dates">
-            <label>Starts
-              <input type="datetime-local" required aria-invalid={Boolean(errors.startsAt)}
+          <p id="schedule-timezone" className="field-hint">Times use your device’s time zone.</p>
+          <div className="form-dates" role="group" aria-label="Schedule" aria-describedby="schedule-timezone">
+            <div className="form-field">
+              <label htmlFor="squad-start">Starts</label>
+              <input id="squad-start" type="datetime-local" required aria-invalid={Boolean(errors.startsAt)}
                 aria-describedby={errors.startsAt ? 'start-error' : undefined} {...register('startsAt')} />
               {errors.startsAt && <small className="form-error" id="start-error">{errors.startsAt.message}</small>}
-            </label>
-            <label>Ends
-              <input type="datetime-local" required aria-invalid={Boolean(errors.endsAt)}
+            </div>
+            <div className="form-field">
+              <label htmlFor="squad-end">Ends</label>
+              <input id="squad-end" type="datetime-local" required aria-invalid={Boolean(errors.endsAt)}
                 aria-describedby={errors.endsAt ? 'end-error' : undefined} {...register('endsAt')} />
               {errors.endsAt && <small className="form-error" id="end-error">{errors.endsAt.message}</small>}
-            </label>
+            </div>
           </div>
-          <label>Player limit (including host)
-            <input type="number" min="2" max="10" step="1" required aria-invalid={Boolean(errors.playerLimit)}
+          <div className="form-field">
+            <label htmlFor="squad-limit">Player limit (including host)</label>
+            <input id="squad-limit" type="number" min="2" max="10" step="1" required aria-invalid={Boolean(errors.playerLimit)}
               aria-describedby={errors.playerLimit ? 'limit-error' : undefined} {...register('playerLimit', { valueAsNumber: true })} />
             {errors.playerLimit && <small className="form-error" id="limit-error">{errors.playerLimit.message}</small>}
-          </label>
+          </div>
           {errors.root && <p className="form-error" role="alert">{errors.root.message}</p>}
           <div className="squad-actions">
             <Button type="submit" label={squad ? 'Save changes' : 'Create squad'} variant="primary"
               isDisabled={isSubmitting} isLoading={isSubmitting} />
             <Link to={cancelPath}>Cancel</Link>
+            <span role="status">{isSubmitting ? 'Saving squad…' : ''}</span>
           </div>
         </form>
       </section>
@@ -119,12 +138,29 @@ export function EditSquadPage() {
   const { user } = useAuth()
   const query = useSquad(id)
   const squad = query.data?.squad
+  const unavailable = squadUnavailable(query.error)
+  const detailsPath = `/squads/${encodeURIComponent(id)}`
 
-  if (!squad) {
-    return <QueryFeedback pending={query.isPending} error={query.error} retry={() => void query.refetch()} />
+  if (!squad || unavailable) {
+    return <div className="squad-form-page">
+      <h1>Edit squad</h1>
+      <QueryFeedback query={query} loading="Loading squad…" failure="Could not load squad." canRetry={!unavailable} />
+      <Link className="back-link" to="/">Browse squads</Link>
+    </div>
   }
-  if (squad.hostId !== user?.id || squad.status === 'cancelled') {
-    return <div className="surface panel-message"><p>This squad cannot be edited.</p><Link to={'/squads/' + id}>Squad details</Link></div>
+  const state = squadState(squad)
+  const isHost = squad.hostId === user?.id
+  if (!isHost || (state !== 'Open' && state !== 'Full')) {
+    const reason = !isHost ? 'Only the host can edit this squad.'
+      : state === 'Cancelled' ? 'This squad was cancelled.' : 'This squad has already started.'
+    return <div className="surface panel-message">
+      <h1>Edit squad</h1>
+      <p>{reason}</p>
+      <Link className="back-link" to={detailsPath}>Squad details</Link>
+    </div>
   }
-  return <SquadForm key={id} squad={squad} />
+  return <>
+    <QueryFeedback query={query} loading="Loading squad…" failure="Could not refresh squad details." />
+    <SquadForm key={id} squad={squad} />
+  </>
 }

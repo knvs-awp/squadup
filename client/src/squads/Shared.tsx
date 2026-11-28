@@ -2,21 +2,31 @@ import { Button } from '@astryxdesign/core/Button'
 import { Link } from 'react-router'
 import { formatSchedule, squadState, type Game, type Pagination, type Squad } from './data'
 
-export function QueryFeedback({ pending, error, retry }: { pending: boolean, error: Error | null, retry: () => void }) {
-  if (pending) return <p className="panel-message" role="status">Loading…</p>
-  if (!error) return null
+export function QueryFeedback({ query, loading, failure, canRetry = true }: {
+  query: { isPending: boolean, isFetching: boolean, error: Error | null, refetch: () => unknown }
+  loading: string
+  failure: string
+  canRetry?: boolean
+}) {
+  if (query.isPending) return <p className="surface panel-message" role="status">{loading}</p>
+  if (!query.error) return null
   return (
-    <div className="panel-message">
-      <p className="form-error" role="alert">{error.message}</p>
-      <Button type="button" label="Try again" variant="secondary" onClick={retry} />
+    <div className="surface panel-message query-error">
+      <p className="form-error" role="alert"><strong>{failure}</strong> {query.error.message}</p>
+      {canRetry && <Button type="button" label="Try again" variant="secondary"
+        isDisabled={query.isFetching} onClick={() => void query.refetch()} />}
     </div>
   )
 }
 
-export function Pager({ pagination, onPage }: { pagination: Pagination, onPage: (page: number) => void }) {
+export function Pager({ label, pagination, onPage }: {
+  label: string
+  pagination: Pagination
+  onPage: (page: number) => void
+}) {
   if (pagination.totalPages <= 1 && pagination.page === 1) return null
   return (
-    <nav className="pager" aria-label="Pagination">
+    <nav className="pager" aria-label={label}>
       <Button type="button" label="Previous" variant="secondary" isDisabled={pagination.page <= 1}
         onClick={() => onPage(pagination.page - 1)} />
       <span>Page {pagination.page} of {Math.max(1, pagination.totalPages)}</span>
@@ -35,7 +45,7 @@ export function GameCover({ game, className }: { game: Game, className: string }
   )
 }
 
-export function SquadCard({ squad, userId }: { squad: Squad, userId: number }) {
+export function SquadCard({ squad, userId, heading: Heading }: { squad: Squad, userId: number, heading: 'h2' | 'h3' }) {
   const state = squadState(squad)
   const joined = squad.playerIds.includes(userId)
   return (
@@ -46,7 +56,7 @@ export function SquadCard({ squad, userId }: { squad: Squad, userId: number }) {
           <span>{squad.game.title}</span>
           <span className={state === 'Open' ? 'pill pill-open' : 'pill'}>{state}</span>
         </div>
-        <h2><Link to={`/squads/${squad.id}`}>{squad.title}</Link></h2>
+        <Heading className="squad-title"><Link to={`/squads/${squad.id}`}>{squad.title}</Link></Heading>
         <p><time dateTime={squad.startsAt}>{formatSchedule(squad.startsAt)}</time></p>
         <div className="card-footer">
           <span>{squad.playerIds.length} / {squad.playerLimit} players</span>

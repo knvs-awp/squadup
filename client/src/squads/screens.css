@@ -99,12 +99,17 @@
   box-shadow: 0 0 0 2px #805a9f;
 }
 
-.app-nav a:focus-visible,
-.action-link:focus-visible,
-.game-option:focus-visible,
-.squad-card h2 a:focus-visible {
+.app-header a:focus-visible,
+.home-content a:focus-visible,
+.filter-grid :is(input, select):focus-visible,
+.form-field input:focus-visible,
+.game-option:focus-visible {
   outline: 2px solid #795293;
   outline-offset: 3px;
+}
+
+.browse-intro .action-link:focus-visible {
+  outline-color: #fff8f3;
 }
 
 .squad-filters,
@@ -125,16 +130,14 @@
 }
 
 .filter-field,
-.squad-form > label,
-.form-dates label {
+.form-field {
   display: grid;
   align-content: start;
   gap: 0.35rem;
 }
 
 .filter-grid label,
-.squad-form > label,
-.form-dates label,
+.form-field label,
 .game-field legend {
   color: #332d3d;
   font-size: 0.875rem;
@@ -143,19 +146,27 @@
 
 .filter-grid select,
 .filter-grid input,
-.form-dates input,
-.squad-form > label input {
+.form-field input {
   width: 100%;
   min-width: 0;
   min-height: 2.5rem;
   padding: 0.375rem 0.65rem;
-  border: 1px solid #c6bdcf;
+  box-sizing: border-box;
+  border: 1px solid #8c8099;
   border-radius: 0.5rem;
   background-color: #fff;
   color: #221a35;
   font: inherit;
   font-size: 1rem;
   font-weight: 400;
+}
+
+.filter-grid select:disabled {
+  background-color: #f1eef4;
+}
+
+.form-field input[aria-invalid="true"] {
+  border-color: #a02737;
 }
 
 .filter-grid select {
@@ -219,12 +230,12 @@
   overflow-wrap: anywhere;
 }
 
-.squad-card h2 {
+.squad-title {
   margin: 0.45rem 0;
   font-size: 1.25rem;
 }
 
-.squad-card h2 a,
+.squad-title a,
 .back-link {
   color: #2a1d39;
 }
@@ -274,6 +285,39 @@
   margin-top: 0.75rem;
 }
 
+.query-error {
+  border-color: #e6b9bf;
+  background: #fff7f8;
+}
+
+.query-error strong {
+  display: block;
+}
+
+.action-notice:not(:empty) {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #b9d6bd;
+  border-radius: 0.65rem;
+  background: #e7f3e7;
+  color: #285130;
+}
+
+.action-notice:empty,
+.detail-update:empty {
+  margin: 0;
+}
+
+.detail-update:not(:empty),
+.detail-body .form-error {
+  margin: 0.75rem 0 0;
+}
+
+.picker-selection [role="status"]:empty,
+.squad-actions [role="status"]:empty {
+  position: absolute;
+}
+
 .pager {
   justify-content: center;
   flex-wrap: wrap;
@@ -287,6 +331,11 @@
 
 .picker-results {
   padding-top: 0.75rem;
+}
+
+.picker-results .panel-message,
+.detail-page > .panel-message {
+  margin-block: 0.75rem 0;
 }
 
 .game-options,
@@ -327,6 +376,11 @@
   line-height: 1.25;
 }
 
+.game-option > span,
+.picker-selection {
+  overflow-wrap: anywhere;
+}
+
 .game-option-cover {
   flex: 0 0 3rem;
   aspect-ratio: 4 / 3;
@@ -360,12 +414,16 @@
 .schedule,
 .form-dates {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
 .schedule dd {
   margin: 0.2rem 0 0;
+}
+
+.schedule {
+  margin-block: 1.25rem;
 }
 
 .roster h2 {
@@ -408,19 +466,44 @@
   margin-bottom: 0.35rem;
 }
 
+.field-hint {
+  margin: 0 0 -0.5rem;
+  color: #5e566a;
+  font-size: 0.875rem;
+}
+
 @media (max-width: 720px) {
   .app-header {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.75rem;
   }
 
   .app-nav {
-    order: 1;
-    width: 100%;
+    grid-row: 2;
+    justify-self: stretch;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .app-nav a {
+    padding-inline: 0.4rem;
+    font-size: 0.875rem;
+  }
+
+  .account {
+    display: contents;
   }
 
   .account > span {
-    display: none;
+    grid-area: 1 / 2;
+    justify-self: end;
+    max-inline-size: 35vw;
+  }
+
+  .account > button {
+    grid-area: 2 / 2;
+    justify-self: end;
   }
 
   .detail-layout,

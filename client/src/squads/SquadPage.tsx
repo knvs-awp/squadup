@@ -1,9 +1,10 @@
 import { Button } from '@astryxdesign/core/Button'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api'
 import { useAuth } from '../auth'
-import { formatSchedule, squadState, useSquad } from './data'
+import { formatSchedule, squadState, squadUnavailable, useSquad } from './data'
 import { GameCover, QueryFeedback } from './Shared'
 
 export function SquadPage() {
@@ -12,8 +13,10 @@ export function SquadPage() {
   const navigate = useNavigate()
   const query = useSquad(id)
   const queryClient = useQueryClient()
+  const heading = useRef<HTMLHeadingElement>(null)
   const squadPath = `/squads/${encodeURIComponent(id)}`
   const change = useMutation({
+    mutationKey: ['squad-action', id],
     mutationFn: ({ path, method }: { path: string, method: 'POST' | 'DELETE' }) => api(path, { method }),
     onSuccess: (_result, { path }) => {
       if (path === squadPath) {
@@ -21,28 +24,36 @@ export function SquadPage() {
           queryKey: ['squads'],
           predicate: ({ queryKey }) => queryKey[2] === 'detail' && queryKey[3] === id,
         })
-        void navigate('/', { replace: true })
         return queryClient.invalidateQueries({ queryKey: ['squads'] })
       }
       return queryClient.invalidateQueries({ queryKey: ['squads', user?.id] })
     },
   })
 
-  function act(action: string, method: 'POST' | 'DELETE' = 'POST') {
-    change.mutate({ path: `${squadPath}/${action}`, method })
+  function act(path: string, notice: string, method: 'POST' | 'DELETE' = 'POST') {
+    const focused = document.activeElement
+    change.mutate({ path, method }, {
+      onSuccess: () => {
+        const active = document.activeElement
+        if (path !== squadPath && (active === focused || active === document.body)) heading.current?.focus()
+        void navigate(path === squadPath ? '/' : squadPath, { replace: true, state: { notice } })
+      },
+    })
   }
 
   function removeSquad() {
     if (window.confirm('Permanently remove this squad?')) {
-      change.mutate({ path: squadPath, method: 'DELETE' })
+      act(squadPath, 'Squad removed.', 'DELETE')
     }
   }
 
-  if (!query.data) {
-    return <>
+  const unavailable = squadUnavailable(query.error)
+  if (!query.data || unavailable) {
+    return <div className="detail-page">
       <Link className="back-link" to="/">Browse squads</Link>
-      <QueryFeedback pending={query.isPending} error={query.error} retry={() => void query.refetch()} />
-    </>
+      <h1>Squad details</h1>
+      <QueryFeedback query={query} loading="Loading squad…" failure="Could not load squad." canRetry={!unavailable} />
+    </div>
   }
 
   const { squad } = query.data
@@ -54,12 +65,13 @@ export function SquadPage() {
   return (
     <div className="detail-page">
       <Link className="back-link" to="/">Browse squads</Link>
+      <QueryFeedback query={query} loading="Loading squad…" failure="Could not refresh squad details." />
       <div className="detail-layout">
         <section className="surface detail-summary">
           <GameCover key={squad.game.id} game={squad.game} className="detail-cover" />
           <div className="detail-body">
             <div className="card-meta"><span>{squad.game.title}</span><span className="pill">{state}</span></div>
-            <h1>{squad.title}</h1>
+            <h1 ref={heading} tabIndex={-1}>{squad.title}</h1>
             <p>{squad.game.genre} · {squad.game.platform}</p>
             <dl className="schedule">
               <div><dt>Starts</dt><dd><time dateTime={squad.startsAt}>{formatSchedule(squad.startsAt)}</time></dd></div>
@@ -67,20 +79,22 @@ export function SquadPage() {
             </dl>
             <div className="squad-actions">
               {isHost && (state === 'Open' || state === 'Full') && (
-                <Link className="action-link" to={`/squads/${id}/edit`}>Edit squad</Link>
+                <Link className="action-link" to={`${squadPath}/edit`}>Edit squad</Link>
               )}
               {isHost && squad.status === 'active' && (
                 <Button label="Cancel squad" variant="destructive" isDisabled={busy}
-                  onClick={() => { if (window.confirm('Cancel this squad?')) act('cancel') }} />
+                  onClick={() => { if (window.confirm('Cancel this squad?')) act(`${squadPath}/cancel`, 'Squad cancelled.') }} />
               )}
-              {!isHost && joined && <Button label="Leave squad" variant="secondary" isDisabled={busy} onClick={() => act('leave')} />}
-              {!joined && state === 'Open' && <Button label="Join squad" variant="primary" isDisabled={busy} onClick={() => act('join')} />}
+              {!isHost && joined && <Button label="Leave squad" variant="secondary" isDisabled={busy}
+                onClick={() => act(`${squadPath}/leave`, 'You left the squad.')} />}
+              {!joined && state === 'Open' && <Button label="Join squad" variant="primary" isDisabled={busy}
+                onClick={() => act(`${squadPath}/join`, 'You joined the squad.')} />}
               {user?.role === 'admin' && (
                 <Button label="Remove squad" variant="destructive" isDisabled={busy} onClick={removeSquad} />
               )}
             </div>
             {change.error && <p className="form-error" role="alert">{change.error.message}</p>}
-            {change.isPending && <p role="status">Updating squad…</p>}
+            <p className="detail-update" role="status">{busy ? 'Updating squad…' : ''}</p>
           </div>
         </section>
 
@@ -95,7 +109,7 @@ export function SquadPage() {
                   <span>{name}{playerId === squad.hostId && <small>Host</small>}</span>
                   {isHost && playerId !== squad.hostId && (
                     <Button label={`Remove ${name}`} size="sm" variant="ghost" isDisabled={busy}
-                      onClick={() => act(`players/${playerId}`, 'DELETE')} />
+                      onClick={() => act(`${squadPath}/players/${playerId}`, `${name} was removed from the squad.`, 'DELETE')} />
                   )}
                 </li>
               )

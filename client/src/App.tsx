@@ -1,6 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
-import { useState } from 'react'
-import { Link, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import { useAuth, type User } from './auth'
 import { LoginPage } from './LoginPage'
 import { BrowsePage, MySquadsPage } from './squads/BrowsePage'
@@ -10,8 +10,19 @@ import './squads/screens.css'
 
 function SignedInLayout({ user }: { user: User }) {
   const { signOut } = useAuth()
+  const { pathname, state } = useLocation()
+  const main = useRef<HTMLElement>(null)
+  const previousPath = useRef(pathname)
   const [isSigningOut, setIsSigningOut] = useState(false)
   const [error, setError] = useState('')
+  const notice = typeof state?.notice === 'string' ? state.notice : ''
+
+  useEffect(() => {
+    if (previousPath.current === pathname) return
+    previousPath.current = pathname
+    main.current?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   async function handleSignOut() {
     setIsSigningOut(true)
@@ -27,6 +38,7 @@ function SignedInLayout({ user }: { user: User }) {
 
   return (
     <>
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="app-header">
         <Link to="/" className="wordmark"><span className="brand-mark" aria-hidden="true" />SquadUp</Link>
         <nav className="app-nav" aria-label="Main navigation">
@@ -44,8 +56,9 @@ function SignedInLayout({ user }: { user: User }) {
           />
         </div>
       </header>
-      <main className="home-content">
+      <main id="main-content" className="home-content" tabIndex={-1} ref={main}>
         {error && <p className="form-error" role="alert">{error}</p>}
+        <p className="action-notice" role="status">{notice}</p>
         <Outlet />
       </main>
     </>
@@ -56,7 +69,7 @@ export default function App() {
   const { user, isLoading, error, retry } = useAuth()
 
   if (isLoading) {
-    return <main className="session-status" role="status">Checking your session…</main>
+    return <main className="session-status"><p role="status">Checking your session…</p></main>
   }
 
   if (error) {

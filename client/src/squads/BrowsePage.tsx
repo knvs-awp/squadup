@@ -1,6 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api'
 import { useAuth } from '../auth'
@@ -16,6 +16,8 @@ export function BrowsePage() {
   const [filters, setFilters] = useState(defaultFilters)
   const [game, setGame] = useState<Game | null>(null)
   const [page, setPage] = useState(1)
+  const resultsHeading = useRef<HTMLHeadingElement>(null)
+  const hasFilters = Boolean(game || filters.genre || filters.platform || filters.date || filters.minSpots)
   const [sort, order] = filters.sort.split(':')
   const params = new URLSearchParams({ page: String(page), pageSize: '9', sort, order })
   if (game) params.set('gameId', String(game.id))
@@ -54,14 +56,16 @@ export function BrowsePage() {
         <div className="filter-grid">
           <div className="filter-field">
             <label htmlFor="filter-genre">Genre</label>
-            <select id="filter-genre" value={filters.genre} onChange={(e) => changeFilter('genre', e.target.value)}>
+            <select id="filter-genre" value={filters.genre} disabled={!options.data}
+              onChange={(e) => changeFilter('genre', e.target.value)}>
               <option value="">All genres</option>
               {options.data?.genres.map((genre) => <option key={genre}>{genre}</option>)}
             </select>
           </div>
           <div className="filter-field">
             <label htmlFor="filter-platform">Platform</label>
-            <select id="filter-platform" value={filters.platform} onChange={(e) => changeFilter('platform', e.target.value)}>
+            <select id="filter-platform" value={filters.platform} disabled={!options.data}
+              onChange={(e) => changeFilter('platform', e.target.value)}>
               <option value="">All platforms</option>
               {options.data?.platforms.map((platform) => <option key={platform}>{platform}</option>)}
             </select>
@@ -89,22 +93,27 @@ export function BrowsePage() {
             </select>
           </div>
         </div>
-        {options.isError && <QueryFeedback pending={false} error={options.error} retry={() => void options.refetch()} />}
+        <QueryFeedback query={options} loading="Loading genre and platform filters…" failure="Could not load filters." />
       </section>
 
-      <section className="results" aria-label="Upcoming squads">
+      <section className="results" aria-labelledby="browse-results">
         <div className="section-heading">
-          <h2>Upcoming squads</h2>
+          <h2 id="browse-results" ref={resultsHeading} tabIndex={-1}>Upcoming squads</h2>
           <Button label="Reset filters" variant="ghost" onClick={resetFilters} />
         </div>
-        <QueryFeedback pending={browse.isPending} error={browse.error} retry={() => void browse.refetch()} />
+        <QueryFeedback query={browse} loading="Loading upcoming squads…" failure="Could not load upcoming squads." />
         {browse.data && <>
           {browse.data.squads.length === 0
-            ? <p className="surface panel-message" role="status">No squads match these filters.</p>
+            ? <p className="surface panel-message" role="status">
+              {page > 1 ? 'There are no squads on this page.' : hasFilters ? 'No squads match these filters.' : 'No upcoming squads yet.'}
+            </p>
             : <div className="squad-grid">{browse.data.squads.map((squad) => (
-              <SquadCard key={squad.id} squad={squad} userId={user!.id} />
+              <SquadCard key={squad.id} squad={squad} userId={user!.id} heading="h3" />
             ))}</div>}
-          <Pager pagination={browse.data.pagination} onPage={setPage} />
+          <Pager label="Squad pages" pagination={browse.data.pagination} onPage={(next) => {
+            resultsHeading.current?.focus()
+            setPage(next)
+          }} />
         </>}
       </section>
     </>
@@ -121,14 +130,14 @@ export function MySquadsPage() {
   return (
     <section className="results">
       <div className="section-heading"><h1>My squads</h1><Link className="action-link" to="/squads/new">Create squad</Link></div>
-      <QueryFeedback pending={mine.isPending} error={mine.error} retry={() => void mine.refetch()} />
+      <QueryFeedback query={mine} loading="Loading your squads…" failure="Could not load your squads." />
       {mine.data && (mine.data.squads.length === 0
         ? <div className="surface panel-message">
-          <p>You haven’t joined or created any squads yet.</p>
+          <p role="status">You haven’t joined or created any squads yet.</p>
           <Link to="/">Browse squads</Link>
         </div>
         : <div className="squad-grid">{mine.data.squads.map((squad) => (
-          <SquadCard key={squad.id} squad={squad} userId={user!.id} />
+          <SquadCard key={squad.id} squad={squad} userId={user!.id} heading="h2" />
         ))}</div>)}
     </section>
   )

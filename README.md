@@ -91,6 +91,17 @@ The database defaults to `server/squadup.sqlite`. Set `DATABASE_PATH` in `server
 
 The local demo accounts are `demo-alex` and `demo-jamie` (players) and `demo-admin` (admin). Their password is `squadup-demo`.
 
+## Demo walkthrough
+
+Start the API and client using the commands above. Use separate browser profiles to keep the three accounts signed in. Create a new squad for the walkthrough so its start time is in the future.
+
+1. Sign in as `demo-alex` and choose **Create squad**. Search for a game, set the start and end for tomorrow in your device’s time zone, and set the player limit to two. Confirm that the new squad appears under **My squads**.
+2. Sign in as `demo-jamie`. Find the squad in **Browse squads** using the game filter, then join. Confirm it shows **Full** and appears under **My squads**. Leave and rejoin to show the roster and spot count updating.
+3. As `demo-alex`, edit the title, remove `demo-jamie` from the roster, and cancel the squad. It remains in the host’s **My squads** with a **Cancelled** status. Keep the details URL for the admin step.
+4. As `demo-admin`, open that details URL and confirm **Remove squad**. Open the URL again to verify that the squad is no longer available.
+
+Run `npm test` from `server` and `npm run lint` from `client` before the demo. Both directories support `npm run build`. At a narrow viewport, check that the form and roster fit without horizontal scrolling. With the keyboard, use **Skip to content**, open the game picker, search, and press Escape to return to the picker button.
+
 ## Credits
 
 - Game data and images from the [FreeToGame API](https://www.freetogame.com/api-doc)

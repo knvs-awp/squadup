@@ -20,7 +20,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const session = useQuery({
     queryKey: sessionKey,
     queryFn: ({ signal }) => currentUser(signal),
-    retry: false,
   })
 
   async function setUser(user: User | null) {

@@ -67,7 +67,3 @@ Finish and test each step before moving on.
 8. Build the squad browsing, details, creation and editing, and **My squads** screens. Add the game picker.
 9. Allow admins to remove any squad.
 10. Finish the loading, empty, success, and error states. Check accessibility and responsive layouts, update the README, and prepare the demo.
-
-### To-do
-
-11. Deploy with Supabase and Vercel.

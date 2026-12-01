@@ -1,11 +1,15 @@
 import { Button } from '@astryxdesign/core/Button'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, type LinkProps } from 'react-router'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { formatSchedule, squadState, squadUnavailable, useSquad } from './data'
 import { GameCover, QueryFeedback } from './Shared'
+
+function ButtonLink({ href, ...props }: Omit<LinkProps, 'to'> & { href: string }) {
+  return <Link to={href} {...props} />
+}
 
 export function SquadPage() {
   const { id = '' } = useParams()
@@ -79,10 +83,10 @@ export function SquadPage() {
             </dl>
             <div className="squad-actions">
               {isHost && (state === 'Open' || state === 'Full') && (
-                <Link className="action-link" to={`${squadPath}/edit`}>Edit squad</Link>
+                <Button label="Edit squad" variant="primary" width="7.5rem" href={`${squadPath}/edit`} as={ButtonLink} />
               )}
               {isHost && squad.status === 'active' && (
-                <Button label="Cancel squad" variant="destructive" isDisabled={busy}
+                <Button label="Cancel squad" variant="destructive" width="7.5rem" isDisabled={busy}
                   onClick={() => { if (window.confirm('Cancel this squad?')) act(`${squadPath}/cancel`, 'Squad cancelled.') }} />
               )}
               {!isHost && joined && <Button label="Leave squad" variant="secondary" isDisabled={busy}

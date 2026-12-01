@@ -1,4 +1,5 @@
 import { Button } from '@astryxdesign/core/Button'
+import { Selector } from '@astryxdesign/core/Selector'
 import { useQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -54,14 +55,11 @@ export function BrowsePage() {
       <section className="squad-filters surface" aria-label="Squad filters">
         <GamePicker value={game} canClear onChange={(value) => { setGame(value); setPage(1) }} />
         <div className="filter-grid">
-          <div className="filter-field">
-            <label htmlFor="filter-genre">Genre</label>
-            <select id="filter-genre" value={filters.genre} disabled={!options.data}
-              onChange={(e) => changeFilter('genre', e.target.value)}>
-              <option value="">All genres</option>
-              {options.data?.genres.map((genre) => <option key={genre}>{genre}</option>)}
-            </select>
-          </div>
+          <Selector label="Genre" options={['All genres', ...(options.data?.genres ?? [])]}
+            value={filters.genre || 'All genres'} isDisabled={!options.data} width="100%"
+            controlStyle={{ minHeight: '2.5rem' }} hasSearch searchPlaceholder="Search genres"
+            placement="below" presentation="adaptive"
+            onChange={(genre) => changeFilter('genre', genre === 'All genres' ? '' : genre)} />
           <div className="filter-field">
             <label htmlFor="filter-platform">Platform</label>
             <select id="filter-platform" value={filters.platform} disabled={!options.data}

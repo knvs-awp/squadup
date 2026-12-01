@@ -203,6 +203,18 @@
   background: #fff;
 }
 
+.squad-card-link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-content .squad-card-link:focus-visible {
+  outline-offset: -3px;
+  border-radius: inherit;
+}
+
 .squad-cover,
 .detail-cover,
 .game-option-cover {
@@ -235,7 +247,7 @@
   font-size: 1.25rem;
 }
 
-.squad-title a,
+.squad-title,
 .back-link {
   color: #2a1d39;
 }
@@ -259,8 +271,19 @@
 }
 
 .card-footer {
+  align-items: end;
   padding-top: 0.75rem;
   border-top: 1px solid #eeeaf1;
+}
+
+.squad-card-view {
+  flex-shrink: 0;
+  color: #4d315f;
+  font-weight: 700;
+}
+
+.squad-card-link:is(:hover, :focus-visible) .squad-card-view {
+  text-decoration: underline;
 }
 
 .pill {

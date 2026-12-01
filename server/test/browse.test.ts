@@ -24,7 +24,7 @@ describe('browse', () => {
     const shooter = { genre: 'Shooter', thumbnailUrl: 'https://example.com/cover.jpg' }
     db.insert(games).values([
       { ...shooter, id: 1, title: 'Arena 100%', platform: 'PC (Windows), Web Browser' },
-      { ...shooter, id: 2, title: 'Arena Two', platform: 'PC (Windows)' },
+      { ...shooter, id: 2, title: 'Arena Two', genre: ' Shooter', platform: 'PC (Windows)' },
       { ...shooter, id: 3, title: 'Castle', genre: 'Strategy', platform: 'Web Browser' },
     ]).run()
     const midnight = new Date()
@@ -51,6 +51,8 @@ describe('browse', () => {
     const { body } = await agent.get('/games').query({ search: 'ARENA', genre: 'shooter', platform: 'web browser' }).expect(200)
     expect(body.games.map((game: { id: number }) => game.id)).to.deep.equal([1])
     expect(body.pagination).to.deep.equal({ page: 1, pageSize: 20, total: 1, totalPages: 1 })
+    const allShooters = await agent.get('/games').query({ genre: 'Shooter' }).expect(200)
+    expect(allShooters.body.games.map((game: { id: number }) => game.id)).to.deep.equal([1, 2])
     const literal = await agent.get('/games').query({ search: '%' }).expect(200)
     expect(literal.body.games).to.have.length(1)
   })

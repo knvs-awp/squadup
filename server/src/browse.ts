@@ -32,7 +32,7 @@ const squadParams = z.strictObject({
 function catalogFilters({ genre, platform }: { genre?: string, platform?: string }) {
   // FreeToGame lists multiple platforms in one comma-separated field.
   return and(
-    genre ? sql`${games.genre} = ${genre} collate nocase` : undefined,
+    genre ? sql`trim(${games.genre}) = ${genre} collate nocase` : undefined,
     platform ? sql`instr(',' || replace(lower(${games.platform}), ', ', ',') || ',', ',' || lower(${platform}) || ',') > 0` : undefined,
   )
 }
@@ -42,8 +42,8 @@ function pagination(page: number, pageSize: number, total: number) {
 }
 
 export function browseGameFilters(db: Database) {
-  const catalog = db.selectDistinct({ genre: games.genre, platform: games.platform }).from(games).all()
-  const genres = [...new Set(catalog.map((game) => game.genre))].sort()
+  const catalog = db.selectDistinct({ genre: sql<string>`trim(${games.genre})`, platform: games.platform }).from(games).all()
+  const genres = [...new Set(catalog.map((game) => game.genre))].filter(Boolean).sort()
   const platforms = [...new Set(catalog.flatMap((game) => game.platform.split(',').map((value) => value.trim())))]
     .filter(Boolean).sort()
   return { genres, platforms }

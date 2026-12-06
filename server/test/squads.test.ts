@@ -138,7 +138,7 @@ describe('squads', () => {
     await host.get(path).expect(200)
   })
 
-  it('removes another user’s squad from browse and member lists without reusing its ID', async () => {
+  it('removes a squad hosted by another user from browse and member lists without reusing its ID', async () => {
     const host = await signIn('host')
     const player = await signIn('player')
     const admin = await signIn('admin')

@@ -74,7 +74,7 @@ export function BrowsePage() {
           <FilterSelect label="Sort by" options={sortOptions} value={filters.sort}
             onChange={(sort) => changeFilter('sort', sort)} />
         </div>
-        <QueryFeedback query={options} loading="Loading genre and platform filters…" failure="Could not load filters." />
+        <QueryFeedback query={options} loading="Loading genre and platform filters..." failure="Could not load filters." />
       </section>
 
       <section className="results" aria-labelledby="browse-results">
@@ -82,7 +82,7 @@ export function BrowsePage() {
           <h2 id="browse-results" ref={resultsHeading} tabIndex={-1}>Upcoming squads</h2>
           <Button label="Reset filters" variant="ghost" onClick={resetFilters} />
         </div>
-        <QueryFeedback query={browse} loading="Loading upcoming squads…" failure="Could not load upcoming squads." />
+        <QueryFeedback query={browse} loading="Loading upcoming squads..." failure="Could not load upcoming squads." />
         {browse.data && <>
           {browse.data.squads.length === 0
             ? <p className="surface panel-message" role="status">
@@ -111,10 +111,10 @@ export function MySquadsPage() {
   return (
     <section className="results">
       <div className="section-heading"><h1>My squads</h1><Link className="action-link" to="/squads/new">Create squad</Link></div>
-      <QueryFeedback query={mine} loading="Loading your squads…" failure="Could not load your squads." />
+      <QueryFeedback query={mine} loading="Loading your squads..." failure="Could not load your squads." />
       {mine.data && (mine.data.squads.length === 0
         ? <div className="surface panel-message">
-          <p role="status">You haven’t joined or created any squads yet.</p>
+          <p role="status">You haven't joined or created any squads yet.</p>
           <Link to="/">Browse squads</Link>
         </div>
         : <div className="squad-grid">{mine.data.squads.map((squad) => (

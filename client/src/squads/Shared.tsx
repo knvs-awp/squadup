@@ -82,7 +82,7 @@ export function SquadCard({ squad, userId, heading: Heading }: { squad: Squad, u
           <p><time dateTime={squad.startsAt}>{formatSchedule(squad.startsAt)}</time></p>
           <div className="card-footer">
             <span>{squad.playerIds.length} / {squad.playerLimit} players{joined && <><br />{userId === squad.hostId ? 'Hosting' : 'Joined'}</>}</span>
-            <span className="squad-card-view" id={`${id}-view`}>View squad <span aria-hidden="true">→</span></span>
+            <span className="squad-card-view" id={`${id}-view`}>View squad</span>
           </div>
         </div>
       </Link>

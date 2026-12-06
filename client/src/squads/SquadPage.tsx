@@ -58,7 +58,7 @@ export function SquadPage() {
     return <div className="detail-page">
       <Link className="back-link" to={listPath}>{listLabel}</Link>
       <h1>Squad details</h1>
-      <QueryFeedback query={query} loading="Loading squad…" failure="Could not load squad." canRetry={!unavailable} />
+      <QueryFeedback query={query} loading="Loading squad..." failure="Could not load squad." canRetry={!unavailable} />
     </div>
   }
 
@@ -71,7 +71,7 @@ export function SquadPage() {
   return (
     <div className="detail-page">
       <Link className="back-link" to={listPath}>{listLabel}</Link>
-      <QueryFeedback query={query} loading="Loading squad…" failure="Could not refresh squad details." />
+      <QueryFeedback query={query} loading="Loading squad..." failure="Could not refresh squad details." />
       <div className="detail-layout">
         <section className="surface detail-summary">
           <GameCover key={squad.game.id} game={squad.game} className="detail-cover" />
@@ -100,7 +100,7 @@ export function SquadPage() {
               )}
             </div>
             {change.error && <p className="form-error" role="alert">{change.error.message}</p>}
-            <p className="detail-update" role="status">{busy ? 'Updating squad…' : ''}</p>
+            <p className="detail-update" role="status">{busy ? 'Updating squad...' : ''}</p>
           </div>
         </section>
 

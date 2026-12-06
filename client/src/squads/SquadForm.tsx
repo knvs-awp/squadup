@@ -99,7 +99,7 @@ export function SquadForm({ squad }: { squad?: SquadDetail }) {
             )} />
             {errors.gameId && <p className="form-error" id="game-error" role="alert">{errors.gameId.message}</p>}
           </fieldset>
-          <p id="schedule-timezone" className="field-hint">Times use your device’s time zone.</p>
+          <p id="schedule-timezone" className="field-hint">Times use your device's time zone.</p>
           <div className="form-dates" role="group" aria-label="Schedule" aria-describedby="schedule-timezone">
             <div className="form-field">
               <label htmlFor="squad-start">Starts</label>
@@ -125,7 +125,7 @@ export function SquadForm({ squad }: { squad?: SquadDetail }) {
             <Button type="submit" label={squad ? 'Save changes' : 'Create squad'} variant="primary"
               isDisabled={isSubmitting} isLoading={isSubmitting} />
             <Link to={cancelPath}>Cancel</Link>
-            <span role="status">{isSubmitting ? 'Saving squad…' : ''}</span>
+            <span role="status">{isSubmitting ? 'Saving squad...' : ''}</span>
           </div>
         </form>
       </section>
@@ -144,7 +144,7 @@ export function EditSquadPage() {
   if (!squad || unavailable) {
     return <div className="squad-form-page">
       <h1>Edit squad</h1>
-      <QueryFeedback query={query} loading="Loading squad…" failure="Could not load squad." canRetry={!unavailable} />
+      <QueryFeedback query={query} loading="Loading squad..." failure="Could not load squad." canRetry={!unavailable} />
       <Link className="back-link" to="/">Browse squads</Link>
     </div>
   }
@@ -160,7 +160,7 @@ export function EditSquadPage() {
     </div>
   }
   return <>
-    <QueryFeedback query={query} loading="Loading squad…" failure="Could not refresh squad details." />
+    <QueryFeedback query={query} loading="Loading squad..." failure="Could not refresh squad details." />
     <SquadForm key={id} squad={squad} />
   </>
 }

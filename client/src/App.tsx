@@ -71,7 +71,7 @@ export default function App() {
   const { user, isLoading, error, retry } = useAuth()
 
   if (isLoading) {
-    return <main className="session-status"><p role="status">Checking your session…</p></main>
+    return <main className="session-status"><p role="status">Checking your session...</p></main>
   }
 
   if (error) {

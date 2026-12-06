@@ -66,8 +66,8 @@ export function GamePicker({ value, onChange, canClear = false, errorId, trigger
             <FilterSelect label="Game platform" allLabel="All platforms" options={options.data?.platforms}
               value={platform} onChange={(value) => { setPlatform(value); setPage(1) }} />
           </div>
-          {!options.data && <QueryFeedback query={options} loading="Loading game filters…" failure="Could not load game filters." />}
-          <QueryFeedback query={catalog} loading="Loading games…" failure="Could not load games." />
+          {!options.data && <QueryFeedback query={options} loading="Loading game filters..." failure="Could not load game filters." />}
+          <QueryFeedback query={catalog} loading="Loading games..." failure="Could not load games." />
           {catalog.data && <>
             {catalog.data.games.length === 0 ? <p role="status">
               {page > 1 ? 'There are no games on this page.' : term || genre || platform ? 'No games match your filters.' : 'The game catalog is empty.'}

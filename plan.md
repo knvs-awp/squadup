@@ -4,7 +4,7 @@ SquadUp is a full-stack project for Advanced Web Frameworks. It helps players fi
 
 ## Product and workflow
 
-- A host posts a squad for a game and time, for example, “Need 3 for Valorant, Friday at 20:00, chill ranked.”
+- A host posts a squad for a game and time, for example, "Need 3 for Valorant, Friday at 20:00, chill ranked."
 - Players browse and join squads. The host manages the squad, and everyone in it can find it under **My squads**.
 - The seed script imports 416 free-to-play games from the FreeToGame API, including cover images, genres, and platforms. The app reads game data from its own database at runtime.
 - The browse API handles pagination, filtering, and sorting on the server. Players can filter squads by game, genre, platform, date, and available spots. They can search for games and filter them by genre and platform.
@@ -62,7 +62,7 @@ Finish and test each step before moving on.
 2. Set up Express and TypeScript, the health endpoint, the central error handler, and `.env.example`.
 3. Add the Drizzle schema and migrations. Seed FreeToGame games, demo users, and squads.
 4. Add login, logout, the current-user endpoint, session storage, and tests for unauthenticated requests (401).
-5. Build the squad API for creating, viewing, updating, cancelling, joining, and leaving squads. Make sure each operation follows the business rules, including the host’s ability to remove players. Test errors (400, 403, and 409).
+5. Build the squad API for creating, viewing, updating, cancelling, joining, and leaving squads. Make sure each operation follows the business rules, including the host's ability to remove players. Test errors (400, 403, and 409).
 6. Add server-side pagination, filtering, and sorting for squads and games.
 7. Set up the client router, Astryx UI, login screen, and authentication context.
 8. Build the squad browsing, details, creation and editing, and **My squads** screens. Add the game picker.

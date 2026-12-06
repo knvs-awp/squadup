@@ -80,7 +80,7 @@ Use the login session cookie for both browse endpoints. Results default to page 
 | `GET /games` | `search` matches part of a title. `genre` and `platform` match a catalog value, including individual platforms on cross-platform games. | `title` (default), `genre`, `platform` |
 | `GET /squads` | `gameId`, `genre`, `platform`, `date` (UTC start date in `YYYY-MM-DD`), `minSpots` (minimum remaining places) | `startsAt` (default), `title`, `availableSpots` |
 
-`GET /games/filters` returns the catalog’s `genres` and `platforms` for the filter controls.
+`GET /games/filters` returns the catalog's `genres` and `platforms` for the filter controls.
 
 For example, `GET /squads?minSpots=2&sort=availableSpots&order=desc` lists upcoming active squads with room for two players, largest openings first. Each result includes its game and available spot count. `GET /games?search=arena&pageSize=5` returns up to five matching games.
 
@@ -131,9 +131,9 @@ Sign in as `demo-alex` in a normal browser window and as `demo-jamie` in a priva
 
 ### Steps
 
-1. Sign in as `demo-alex` and choose **Create squad**. Search for a game, set the start and end for tomorrow afternoon in your device’s time zone (the seeded squads run in the evening), and set the player limit to two. Confirm that the new squad appears under **My squads**.
+1. Sign in as `demo-alex` and choose **Create squad**. Search for a game, set the start and end for tomorrow afternoon in your device's time zone (the seeded squads run in the evening), and set the player limit to two. Confirm that the new squad appears under **My squads**.
 2. Sign in as `demo-jamie`. Find the squad in **Browse squads** using the game filter, then join. Confirm it shows **Full** and appears under **My squads**. Leave and rejoin to show the roster and spot count updating.
-3. As `demo-alex`, edit the title, remove `demo-jamie` from the roster, and cancel the squad. It remains in the host’s **My squads** with a **Cancelled** status.
+3. As `demo-alex`, edit the title, remove `demo-jamie` from the roster, and cancel the squad. It remains in the host's **My squads** with a **Cancelled** status.
 4. As `demo-admin`, find the cancelled squad under **All squads**, open its details, and confirm **Remove squad**. Verify that its card disappears from **All squads**.
 
 Both directories support `npm run build`. At a narrow viewport, check that the form and roster fit without horizontal scrolling. With the keyboard, use **Skip to content**, open the game picker, search, and press Escape to return to the picker button.

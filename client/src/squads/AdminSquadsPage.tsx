@@ -19,7 +19,7 @@ export function AdminSquadsPage() {
       <div className="section-heading">
         <h1 id="admin-squads-heading" ref={heading} tabIndex={-1}>All squads</h1>
       </div>
-      <QueryFeedback query={result} loading="Loading all squads…" failure="Could not load all squads." />
+      <QueryFeedback query={result} loading="Loading all squads..." failure="Could not load all squads." />
       {result.data && <>
         {result.data.squads.length ? <div className="squad-grid">
           {result.data.squads.map((squad) => <SquadCard key={squad.id} squad={squad} userId={user!.id} heading="h2" />)}

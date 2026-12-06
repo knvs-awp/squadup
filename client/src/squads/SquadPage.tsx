@@ -85,10 +85,10 @@ export function SquadPage() {
             </dl>
             <div className="squad-actions">
               {isHost && (state === 'Open' || state === 'Full') && (
-                <Button label="Edit squad" variant="primary" width="7.5rem" href={`${squadPath}/edit`} as={ButtonLink} />
+                <Button label="Edit squad" variant="primary" href={`${squadPath}/edit`} as={ButtonLink} />
               )}
               {isHost && squad.status === 'active' && (
-                <Button label="Cancel squad" variant="destructive" width="7.5rem" isDisabled={busy}
+                <Button label="Cancel squad" variant="destructive" isDisabled={busy}
                   onClick={() => { if (window.confirm('Cancel this squad?')) act(`${squadPath}/cancel`, 'Squad cancelled.') }} />
               )}
               {!isHost && joined && <Button label="Leave squad" variant="secondary" isDisabled={busy}

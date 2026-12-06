@@ -71,7 +71,7 @@ Admins can find every squad under **All squads** and remove it from its details 
 
 ### Browse API
 
-I considered cursor-based pagination for scrolling through a long list of squads. I chose offset-based pagination here because the game catalog is small and the client can jump directly to any numbered page of filtered results.
+I considered cursor-based pagination for scrolling through a long list of squads. I chose offset-based pagination because the game catalog and squad lists are small. The total count lets the client show "Page 2 of 3" with **Previous** and **Next** buttons, and changing a filter returns to page 1. Results are sorted with the ID as a tie-breaker, so each page has a stable order. The API also accepts any `page` number directly.
 
 Use the login session cookie for both browse endpoints. Results default to page 1 with 20 items per page. Set `pageSize` from 1 to 100 and `order` to `asc` or `desc`. Each response includes `pagination` with `page`, `pageSize`, `total`, and `totalPages`. Totals count all matches across pages.
 

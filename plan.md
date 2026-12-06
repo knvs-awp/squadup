@@ -50,7 +50,7 @@ SquadUp is a full-stack project for Advanced Web Frameworks. It helps players fi
 - Run API tests with Mocha, send HTTP requests with Supertest, and check responses with Chai. Cover a successful operation, invalid input (400), missing authentication (401), insufficient permissions (403), and a business rule conflict (409).
 - Manually verify the full workflow at mobile and desktop widths.
 - Document setup, run and test commands, API endpoints, design decisions, and FreeToGame attribution in the README.
-- The GitHub repository (`knvs-awp/squadup`) will be private. Add the instructor as a collaborator.
+- The GitHub repository (`knvs-awp/squadup`) is public, so the instructor can open it from the submitted link without needing collaborator access.
 
 ## Build order
 

@@ -96,14 +96,38 @@ The local demo accounts are `demo-alex`, `demo-jamie`, `demo-sam`, `demo-riley`,
 
 ## Demo walkthrough
 
-Start the API and client using the commands above. Use separate browser profiles to keep the three accounts signed in. Create a new squad for the walkthrough so its start time is in the future.
+### Before the demo
+
+Use the same Node.js version you ran `npm install` with. If you see a `NODE_MODULE_VERSION` error, run `npm rebuild better-sqlite3` from `server`.
+
+In one terminal, reset the database, run the tests, and start the API. Stop the API first if it is already running.
+
+```powershell
+cd server
+Remove-Item squadup.sqlite -ErrorAction Ignore
+npm run db:setup
+npm test
+npm run dev
+```
+
+In a second terminal, start the client and open `http://localhost:5173`.
+
+```powershell
+cd client
+npm run lint
+npm run dev
+```
+
+Sign in as `demo-alex` in a normal browser window and as `demo-jamie` in a private window, because each window keeps its own session cookie. In step 4, sign out of the private window and sign in as `demo-admin`.
+
+### Steps
 
 1. Sign in as `demo-alex` and choose **Create squad**. Search for a game, set the start and end for tomorrow afternoon in your device’s time zone (the seeded squads run in the evening), and set the player limit to two. Confirm that the new squad appears under **My squads**.
 2. Sign in as `demo-jamie`. Find the squad in **Browse squads** using the game filter, then join. Confirm it shows **Full** and appears under **My squads**. Leave and rejoin to show the roster and spot count updating.
 3. As `demo-alex`, edit the title, remove `demo-jamie` from the roster, and cancel the squad. It remains in the host’s **My squads** with a **Cancelled** status.
 4. As `demo-admin`, find the cancelled squad under **All squads**, open its details, and confirm **Remove squad**. Verify that its card disappears from **All squads**.
 
-Run `npm test` from `server` and `npm run lint` from `client` before the demo. Both directories support `npm run build`. At a narrow viewport, check that the form and roster fit without horizontal scrolling. With the keyboard, use **Skip to content**, open the game picker, search, and press Escape to return to the picker button.
+Both directories support `npm run build`. At a narrow viewport, check that the form and roster fit without horizontal scrolling. With the keyboard, use **Skip to content**, open the game picker, search, and press Escape to return to the picker button.
 
 ## References
 

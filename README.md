@@ -103,6 +103,11 @@ Start the API and client using the commands above. Use separate browser profiles
 
 Run `npm test` from `server` and `npm run lint` from `client` before the demo. Both directories support `npm run build`. At a narrow viewport, check that the form and roster fit without horizontal scrolling. With the keyboard, use **Skip to content**, open the game picker, search, and press Escape to return to the picker button.
 
-## Credits
+## References
 
-- Game data and images from the [FreeToGame API](https://www.freetogame.com/api-doc)
+- Client started from the [Vite](https://vite.dev) React + TypeScript template (the favicon is the template's Vite logo).
+- Game data and images from the [FreeToGame API](https://www.freetogame.com/api-doc).
+- UI components and the Figtree font from [Astryx UI](https://github.com/meta/astryx).
+- Client libraries: React, React Router, TanStack Query, React Hook Form, Zod.
+- Server libraries: Express, express-session, express-rate-limit, Helmet, bcryptjs, Drizzle ORM, better-sqlite3, Zod.
+- Testing and tooling: Mocha, Chai, Supertest, TypeScript, tsx, oxlint.

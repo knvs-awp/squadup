@@ -94,6 +94,15 @@ The database defaults to `server/squadup.sqlite`. Set `DATABASE_PATH` in `server
 
 The local demo accounts are `demo-alex`, `demo-jamie`, `demo-sam`, `demo-riley`, `demo-max`, and `demo-taylor` (players) and `demo-admin` (admin). Their password is `squadup-demo`.
 
+## Design
+
+- **Architecture.** The React client (Vite, React Router, TanStack Query) calls the Express API through the Vite `/api` proxy. Forms validate with React Hook Form and Zod, and the server validates every request again with Zod. Routes call services that apply the business rules and query SQLite through Drizzle ORM. One error handler returns JSON errors without stack traces.
+- **Data.** Each squad belongs to one game and one host user through foreign keys. The other players' IDs are stored as a JSON array on the squad, because a roster has at most 10 players and is always read with its squad. Login sessions are stored in a `sessions` table.
+- **Authentication.** `POST /auth/login` checks the password against a bcrypt hash and starts an `express-session` session stored in SQLite. The browser only holds an `HttpOnly`, `SameSite=Lax` cookie that scripts cannot read. The session ID is regenerated on login, login attempts are rate-limited, and Helmet sets security headers.
+- **Authorization.** Every squad and game route loads the user from the session or returns `401`. The acting user always comes from the session, and unknown fields such as `hostId` are rejected with `400`. Only the host can edit or cancel a squad or remove players, and only admins can list all squads or delete one. Other users receive `403`.
+- **Business rules.** Creating, editing, and joining squads run in SQLite transactions. The server rejects full, started, or cancelled squads, duplicate joins, and overlapping squads for any player with `409`.
+- **Advanced feature.** Search, filtering, sorting, and pagination run on the server, so the client downloads one page at a time and totals stay correct across filters.
+
 ## Demo walkthrough
 
 ### Before the demo

@@ -4,16 +4,22 @@ import { useId } from 'react'
 import { Link } from 'react-router'
 import { formatSchedule, squadState, type Game, type Pagination, type Squad } from './data'
 
-export function GenreFilter({ label, genres, value, onChange }: {
+const anyValue = 'any'
+
+// Dropdown for filters and sorting. `allLabel` adds a first option that maps to an empty value.
+export function FilterSelect({ label, allLabel, options, value, onChange, searchPlaceholder }: {
   label: string
-  genres?: string[]
+  allLabel?: string
+  options?: (string | { value: string, label: string })[]
   value: string
-  onChange: (genre: string) => void
+  onChange: (value: string) => void
+  searchPlaceholder?: string
 }) {
-  return <Selector label={label} options={['All genres', ...(genres ?? [])]} value={value || 'All genres'}
-    isDisabled={!genres} width="100%" controlStyle={{ minHeight: '2.5rem' }} hasSearch
-    searchPlaceholder="Search genres" placement="below" presentation="adaptive"
-    onChange={(genre) => onChange(genre === 'All genres' ? '' : genre)} />
+  const choices = allLabel ? [{ value: anyValue, label: allLabel }, ...(options ?? [])] : options ?? []
+  return <Selector label={label} options={choices} value={allLabel && !value ? anyValue : value}
+    isDisabled={!options} width="100%" controlStyle={{ minHeight: '2.5rem' }}
+    hasSearch={Boolean(searchPlaceholder)} searchPlaceholder={searchPlaceholder} placement="below"
+    presentation="adaptive" onChange={(next) => onChange(next === anyValue ? '' : next)} />
 }
 
 export function QueryFeedback({ query, loading, failure, canRetry = true }: {

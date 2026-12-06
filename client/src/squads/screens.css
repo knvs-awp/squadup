@@ -101,7 +101,7 @@
 
 .app-header a:focus-visible,
 .home-content a:focus-visible,
-.filter-field :is(input, select):focus-visible,
+.filter-field input:focus-visible,
 .form-field input:focus-visible,
 .game-option:focus-visible {
   outline: 2px solid #795293;
@@ -144,7 +144,6 @@
   font-weight: 650;
 }
 
-.filter-field select,
 .filter-field input,
 .form-field input {
   width: 100%;
@@ -161,22 +160,8 @@
   font-weight: 400;
 }
 
-.filter-field select:disabled {
-  background-color: #f1eef4;
-}
-
 .form-field input[aria-invalid="true"] {
   border-color: #a02737;
-}
-
-.filter-field select {
-  appearance: none;
-  padding-inline-end: 2rem;
-  background-image: linear-gradient(45deg, transparent 50%, #51455f 50%),
-    linear-gradient(135deg, #51455f 50%, transparent 50%);
-  background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
 }
 
 .section-heading {

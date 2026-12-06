@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useId, useRef, useState } from 'react'
 import { api } from '../api'
 import { useGameFilters, type Catalog, type Game } from './data'
-import { GameCover, GenreFilter, Pager, QueryFeedback } from './Shared'
+import { FilterSelect, GameCover, Pager, QueryFeedback } from './Shared'
 
 export function GamePicker({ value, onChange, canClear = false, errorId, triggerRef }: {
   value: Game | null
@@ -61,16 +61,10 @@ export function GamePicker({ value, onChange, canClear = false, errorId, trigger
           <div className="filter-grid">
             <TextInput ref={searchInput} label="Search games" value={search} type="search" hasAutoFocus width="100%"
               onChange={(value) => { setSearch(value.slice(0, 200)); setPage(1) }} />
-            <GenreFilter label="Game genre" genres={options.data?.genres} value={genre}
-              onChange={(value) => { setGenre(value); setPage(1) }} />
-            <div className="filter-field">
-              <label htmlFor={`${id}-platform`}>Game platform</label>
-              <select id={`${id}-platform`} value={platform} disabled={!options.data}
-                onChange={(event) => { setPlatform(event.target.value); setPage(1) }}>
-                <option value="">All platforms</option>
-                {options.data?.platforms.map((value) => <option key={value}>{value}</option>)}
-              </select>
-            </div>
+            <FilterSelect label="Game genre" allLabel="All genres" options={options.data?.genres} value={genre}
+              searchPlaceholder="Search genres" onChange={(value) => { setGenre(value); setPage(1) }} />
+            <FilterSelect label="Game platform" allLabel="All platforms" options={options.data?.platforms}
+              value={platform} onChange={(value) => { setPlatform(value); setPage(1) }} />
           </div>
           {!options.data && <QueryFeedback query={options} loading="Loading game filters…" failure="Could not load game filters." />}
           <QueryFeedback query={catalog} loading="Loading games…" failure="Could not load games." />

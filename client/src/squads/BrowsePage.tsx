@@ -6,9 +6,16 @@ import { api } from '../api'
 import { useAuth } from '../auth'
 import { useGameFilters, type Game, type SquadResults } from './data'
 import { GamePicker } from './GamePicker'
-import { GenreFilter, Pager, QueryFeedback, SquadCard } from './Shared'
+import { FilterSelect, Pager, QueryFeedback, SquadCard } from './Shared'
 
 const defaultFilters = { genre: '', platform: '', date: '', minSpots: '', sort: 'startsAt:asc' }
+const spotOptions = Array.from({ length: 9 }, (_, index) => ({ value: String(index + 1), label: `${index + 1} or more` }))
+const sortOptions = [
+  { value: 'startsAt:asc', label: 'Soonest start' },
+  { value: 'startsAt:desc', label: 'Latest start' },
+  { value: 'availableSpots:desc', label: 'Most open spots' },
+  { value: 'title:asc', label: 'Squad name' },
+]
 
 export function BrowsePage() {
   const { user } = useAuth()
@@ -54,38 +61,18 @@ export function BrowsePage() {
       <section className="squad-filters surface" aria-label="Squad filters">
         <GamePicker value={game} canClear onChange={(value) => { setGame(value); setPage(1) }} />
         <div className="filter-grid">
-          <GenreFilter label="Genre" genres={options.data?.genres} value={filters.genre}
-            onChange={(genre) => changeFilter('genre', genre)} />
-          <div className="filter-field">
-            <label htmlFor="filter-platform">Platform</label>
-            <select id="filter-platform" value={filters.platform} disabled={!options.data}
-              onChange={(e) => changeFilter('platform', e.target.value)}>
-              <option value="">All platforms</option>
-              {options.data?.platforms.map((platform) => <option key={platform}>{platform}</option>)}
-            </select>
-          </div>
+          <FilterSelect label="Genre" allLabel="All genres" options={options.data?.genres} value={filters.genre}
+            searchPlaceholder="Search genres" onChange={(genre) => changeFilter('genre', genre)} />
+          <FilterSelect label="Platform" allLabel="All platforms" options={options.data?.platforms}
+            value={filters.platform} onChange={(platform) => changeFilter('platform', platform)} />
           <div className="filter-field">
             <label htmlFor="filter-date">Start date (UTC)</label>
             <input id="filter-date" type="date" value={filters.date} onChange={(e) => changeFilter('date', e.target.value)} />
           </div>
-          <div className="filter-field">
-            <label htmlFor="filter-spots">Open spots</label>
-            <select id="filter-spots" value={filters.minSpots} onChange={(e) => changeFilter('minSpots', e.target.value)}>
-              <option value="">Any capacity</option>
-              {Array.from({ length: 9 }, (_, index) => index + 1).map((count) => (
-                <option key={count} value={count}>{count} or more</option>
-              ))}
-            </select>
-          </div>
-          <div className="filter-field">
-            <label htmlFor="filter-sort">Sort by</label>
-            <select id="filter-sort" value={filters.sort} onChange={(e) => changeFilter('sort', e.target.value)}>
-              <option value="startsAt:asc">Soonest start</option>
-              <option value="startsAt:desc">Latest start</option>
-              <option value="availableSpots:desc">Most open spots</option>
-              <option value="title:asc">Squad name</option>
-            </select>
-          </div>
+          <FilterSelect label="Open spots" allLabel="Any capacity" options={spotOptions} value={filters.minSpots}
+            onChange={(spots) => changeFilter('minSpots', spots)} />
+          <FilterSelect label="Sort by" options={sortOptions} value={filters.sort}
+            onChange={(sort) => changeFilter('sort', sort)} />
         </div>
         <QueryFeedback query={options} loading="Loading genre and platform filters…" failure="Could not load filters." />
       </section>

@@ -1,5 +1,4 @@
 import { Button } from '@astryxdesign/core/Button'
-import { Selector } from '@astryxdesign/core/Selector'
 import { useQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -7,7 +6,7 @@ import { api } from '../api'
 import { useAuth } from '../auth'
 import { useGameFilters, type Game, type SquadResults } from './data'
 import { GamePicker } from './GamePicker'
-import { Pager, QueryFeedback, SquadCard } from './Shared'
+import { GenreFilter, Pager, QueryFeedback, SquadCard } from './Shared'
 
 const defaultFilters = { genre: '', platform: '', date: '', minSpots: '', sort: 'startsAt:asc' }
 
@@ -55,11 +54,8 @@ export function BrowsePage() {
       <section className="squad-filters surface" aria-label="Squad filters">
         <GamePicker value={game} canClear onChange={(value) => { setGame(value); setPage(1) }} />
         <div className="filter-grid">
-          <Selector label="Genre" options={['All genres', ...(options.data?.genres ?? [])]}
-            value={filters.genre || 'All genres'} isDisabled={!options.data} width="100%"
-            controlStyle={{ minHeight: '2.5rem' }} hasSearch searchPlaceholder="Search genres"
-            placement="below" presentation="adaptive"
-            onChange={(genre) => changeFilter('genre', genre === 'All genres' ? '' : genre)} />
+          <GenreFilter label="Genre" genres={options.data?.genres} value={filters.genre}
+            onChange={(genre) => changeFilter('genre', genre)} />
           <div className="filter-field">
             <label htmlFor="filter-platform">Platform</label>
             <select id="filter-platform" value={filters.platform} disabled={!options.data}

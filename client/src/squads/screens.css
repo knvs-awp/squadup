@@ -101,7 +101,7 @@
 
 .app-header a:focus-visible,
 .home-content a:focus-visible,
-.filter-grid :is(input, select):focus-visible,
+.filter-field :is(input, select):focus-visible,
 .form-field input:focus-visible,
 .game-option:focus-visible {
   outline: 2px solid #795293;
@@ -136,7 +136,7 @@
   gap: 0.35rem;
 }
 
-.filter-grid label,
+.filter-field label,
 .form-field label,
 .game-field legend {
   color: #332d3d;
@@ -144,8 +144,8 @@
   font-weight: 650;
 }
 
-.filter-grid select,
-.filter-grid input,
+.filter-field select,
+.filter-field input,
 .form-field input {
   width: 100%;
   min-width: 0;
@@ -161,7 +161,7 @@
   font-weight: 400;
 }
 
-.filter-grid select:disabled {
+.filter-field select:disabled {
   background-color: #f1eef4;
 }
 
@@ -169,7 +169,7 @@
   border-color: #a02737;
 }
 
-.filter-grid select {
+.filter-field select {
   appearance: none;
   padding-inline-end: 2rem;
   background-image: linear-gradient(45deg, transparent 50%, #51455f 50%),

@@ -1,7 +1,20 @@
 import { Button } from '@astryxdesign/core/Button'
+import { Selector } from '@astryxdesign/core/Selector'
 import { useId } from 'react'
 import { Link } from 'react-router'
 import { formatSchedule, squadState, type Game, type Pagination, type Squad } from './data'
+
+export function GenreFilter({ label, genres, value, onChange }: {
+  label: string
+  genres?: string[]
+  value: string
+  onChange: (genre: string) => void
+}) {
+  return <Selector label={label} options={['All genres', ...(genres ?? [])]} value={value || 'All genres'}
+    isDisabled={!genres} width="100%" controlStyle={{ minHeight: '2.5rem' }} hasSearch
+    searchPlaceholder="Search genres" placement="below" presentation="adaptive"
+    onChange={(genre) => onChange(genre === 'All genres' ? '' : genre)} />
+}
 
 export function QueryFeedback({ query, loading, failure, canRetry = true }: {
   query: { isPending: boolean, isFetching: boolean, error: Error | null, refetch: () => unknown }

@@ -29,11 +29,12 @@ export type Pagination = { page: number, pageSize: number, total: number, totalP
 export type Catalog = { games: Game[], pagination: Pagination }
 export type SquadResults = { squads: Squad[], pagination: Pagination }
 
-export function useGameFilters() {
+export function useGameFilters(enabled = true) {
   return useQuery({
     queryKey: ['games', 'filters'],
     queryFn: ({ signal }) => api<{ genres: string[], platforms: string[] }>('/games/filters', { signal }),
     staleTime: 5 * 60_000,
+    enabled,
   })
 }
 

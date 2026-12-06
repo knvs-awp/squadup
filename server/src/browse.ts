@@ -68,15 +68,14 @@ export function browseGames(db: Database, query: unknown) {
   })
 }
 
-export function browseSquads(db: Database, query: unknown) {
+export function browseSquads(db: Database, query: unknown, scope: 'upcoming' | 'all' = 'upcoming') {
   const parsed = squadParams.safeParse(query)
   if (!parsed.success) throw new HttpError(400, 'Invalid squad browse parameters')
   const { page, pageSize, sort, order, gameId, date, minSpots } = parsed.data
   const dayStart = date ? new Date(date + 'T00:00:00Z') : undefined
   const availableSpots = sql<number>`${squads.playerLimit} - 1 - json_array_length(${squads.joinedPlayerIds})`
   const where = and(
-    eq(squads.status, 'active'),
-    gt(squads.startsAt, new Date()),
+    scope === 'upcoming' ? and(eq(squads.status, 'active'), gt(squads.startsAt, new Date())) : undefined,
     catalogFilters(parsed.data),
     gameId === undefined ? undefined : eq(squads.gameId, gameId),
     dayStart && gte(squads.startsAt, dayStart),

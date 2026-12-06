@@ -9,6 +9,7 @@ SquadUp is a full-stack project for Advanced Web Frameworks. It helps players fi
 - The seed script imports 416 free-to-play games from the FreeToGame API, including cover images, genres, and platforms. The app reads game data from its own database at runtime.
 - The browse API handles pagination, filtering, and sorting on the server. Players can filter squads by game, genre, platform, date, and available spots. They can search for games and filter them by genre and platform.
 - The app supports two roles, player and admin.
+- Admins can browse all squads, including past and cancelled squads, and open any squad to remove it.
 
 ### Server rules
 

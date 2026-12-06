@@ -19,6 +19,8 @@ export function SquadPage() {
   const queryClient = useQueryClient()
   const heading = useRef<HTMLHeadingElement>(null)
   const squadPath = `/squads/${encodeURIComponent(id)}`
+  const listPath = user?.role === 'admin' ? '/admin/squads' : '/'
+  const listLabel = user?.role === 'admin' ? 'All squads' : 'Browse squads'
   const change = useMutation({
     mutationKey: ['squad-action', id],
     mutationFn: ({ path, method }: { path: string, method: 'POST' | 'DELETE' }) => api(path, { method }),
@@ -40,7 +42,7 @@ export function SquadPage() {
       onSuccess: () => {
         const active = document.activeElement
         if (path !== squadPath && (active === focused || active === document.body)) heading.current?.focus()
-        void navigate(path === squadPath ? '/' : squadPath, { replace: true, state: { notice } })
+        void navigate(path === squadPath ? listPath : squadPath, { replace: true, state: { notice } })
       },
     })
   }
@@ -54,7 +56,7 @@ export function SquadPage() {
   const unavailable = squadUnavailable(query.error)
   if (!query.data || unavailable) {
     return <div className="detail-page">
-      <Link className="back-link" to="/">Browse squads</Link>
+      <Link className="back-link" to={listPath}>{listLabel}</Link>
       <h1>Squad details</h1>
       <QueryFeedback query={query} loading="Loading squad…" failure="Could not load squad." canRetry={!unavailable} />
     </div>
@@ -68,7 +70,7 @@ export function SquadPage() {
 
   return (
     <div className="detail-page">
-      <Link className="back-link" to="/">Browse squads</Link>
+      <Link className="back-link" to={listPath}>{listLabel}</Link>
       <QueryFeedback query={query} loading="Loading squad…" failure="Could not refresh squad details." />
       <div className="detail-layout">
         <section className="surface detail-summary">

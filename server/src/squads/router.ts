@@ -46,6 +46,11 @@ export function createSquadRouter(db: ReturnType<typeof openDatabase>) {
     response.json({ squads: service.listMine(response.locals.user.id) })
   })
 
+  router.get('/all', (request, response: SquadResponse) => {
+    if (response.locals.user.role !== 'admin') throw new HttpError(403, 'Only admins can list all squads')
+    response.json(browseSquads(db, request.query, 'all'))
+  })
+
   router.get('/:id', (request, response) => {
     const id = parse(pathId, request.params.id, 'Invalid squad ID')
     response.json({ squad: service.get(id) })

@@ -20,6 +20,7 @@ describe('browse', () => {
     db.insert(users).values([
       { id: 1, username: 'host', passwordHash },
       { id: 2, username: 'guest', passwordHash },
+      { id: 3, username: 'admin', passwordHash, role: 'admin' },
     ]).run()
     const shooter = { genre: 'Shooter', thumbnailUrl: 'https://example.com/cover.jpg' }
     db.insert(games).values([
@@ -95,6 +96,22 @@ describe('browse', () => {
     expect(body.squads[2].availableSpots).to.equal(0)
     const sorted = await agent.get('/squads').query({ sort: 'title' }).expect(200)
     expect(sorted.body.squads[0].id).to.equal(2)
+  })
+
+  it('paginates all squads including past and cancelled squads for admins only', async () => {
+    await request(app).get('/squads/all').expect(401)
+    await agent.get('/squads/all').expect(403)
+    const admin = request.agent(app)
+    await admin.post('/auth/login').send({ username: 'admin', password: 'password' }).expect(200)
+    await admin.get('/squads/all?pageSize=0').expect(400)
+    const { body } = await admin.get('/squads/all?pageSize=2').expect(200)
+    expect(body.squads.map((squad: { id: number }) => squad.id)).to.deep.equal([6, 1])
+    expect(body.pagination).to.deep.equal({ page: 1, pageSize: 2, total: 6, totalPages: 3 })
+    const last = await admin.get('/squads/all?pageSize=2&page=3').expect(200)
+    expect(last.body.squads[0]).to.include({ id: 5, status: 'cancelled' })
+    await admin.delete('/squads/5').expect(204)
+    const updated = await admin.get('/squads/all?pageSize=2&page=3').expect(200)
+    expect(updated.body.squads.map((squad: { id: number }) => squad.id)).to.deep.equal([4])
   })
 
   it('requires login and validates paging, sort and filter parameters', async () => {

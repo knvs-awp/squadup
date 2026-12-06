@@ -56,6 +56,7 @@ Send the session cookie from login with each squad request. Create and update ac
 | --- | --- |
 | `POST /squads` | Creates a squad and returns `201` with `{ squad }`. |
 | `GET /squads/mine` | Returns `{ squads }` for the signed-in player, including past and cancelled squads they host or are in. Each squad includes its game. |
+| `GET /squads/all` | Lets an admin list all squads, including past and cancelled squads. Uses the same filters, sorting, pagination, and response format as `GET /squads`. Players receive `403`. |
 | `GET /squads/:id` | Returns `{ squad }` for a squad by ID, with its game and roster usernames. |
 | `PATCH /squads/:id` | Lets the host edit a squad and returns `{ squad }`. |
 | `DELETE /squads/:id` | Lets an admin permanently remove any squad and returns `204`. Players receive `403`. |
@@ -66,7 +67,7 @@ Send the session cookie from login with each squad request. Create and update ac
 
 Each squad includes a `playerIds` array with the host first. The host counts toward the player limit of 2 to 10. The additional player IDs are stored on the squad. SQLite transactions keep roster and schedule checks consistent with each write.
 
-Admins can remove a squad from its details page. Removal takes the squad out of browse results and **My squads** for every member.
+Admins can find every squad under **All squads** and remove it from its details page. Removal takes the squad out of **All squads**, browse results, and **My squads** for every member.
 
 ### Browse API
 
@@ -97,8 +98,8 @@ Start the API and client using the commands above. Use separate browser profiles
 
 1. Sign in as `demo-alex` and choose **Create squad**. Search for a game, set the start and end for tomorrow in your device’s time zone, and set the player limit to two. Confirm that the new squad appears under **My squads**.
 2. Sign in as `demo-jamie`. Find the squad in **Browse squads** using the game filter, then join. Confirm it shows **Full** and appears under **My squads**. Leave and rejoin to show the roster and spot count updating.
-3. As `demo-alex`, edit the title, remove `demo-jamie` from the roster, and cancel the squad. It remains in the host’s **My squads** with a **Cancelled** status. Keep the details URL for the admin step.
-4. As `demo-admin`, open that details URL and confirm **Remove squad**. Open the URL again to verify that the squad is no longer available.
+3. As `demo-alex`, edit the title, remove `demo-jamie` from the roster, and cancel the squad. It remains in the host’s **My squads** with a **Cancelled** status.
+4. As `demo-admin`, find the cancelled squad under **All squads**, open its details, and confirm **Remove squad**. Verify that its card disappears from **All squads**.
 
 Run `npm test` from `server` and `npm run lint` from `client` before the demo. Both directories support `npm run build`. At a narrow viewport, check that the form and roster fit without horizontal scrolling. With the keyboard, use **Skip to content**, open the game picker, search, and press Escape to return to the picker button.
 

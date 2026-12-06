@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import { useAuth, type User } from './auth'
 import { LoginPage } from './LoginPage'
+import { AdminSquadsPage } from './squads/AdminSquadsPage'
 import { BrowsePage, MySquadsPage } from './squads/BrowsePage'
 import { EditSquadPage, SquadForm } from './squads/SquadForm'
 import { SquadPage } from './squads/SquadPage'
@@ -44,6 +45,7 @@ function SignedInLayout({ user }: { user: User }) {
         <nav className="app-nav" aria-label="Main navigation">
           <NavLink to="/" end>Browse squads</NavLink>
           <NavLink to="/my-squads">My squads</NavLink>
+          {user.role === 'admin' && <NavLink to="/admin/squads">All squads</NavLink>}
         </nav>
         <div className="account">
           <span>{user.username}</span>
@@ -88,6 +90,7 @@ export default function App() {
       <Route element={user ? <SignedInLayout user={user} /> : <Navigate to="/login" replace />}>
         <Route index element={<BrowsePage />} />
         <Route path="/my-squads" element={<MySquadsPage />} />
+        <Route path="/admin/squads" element={user?.role === 'admin' ? <AdminSquadsPage /> : <Navigate to="/" replace />} />
         <Route path="/squads/new" element={<SquadForm />} />
         <Route path="/squads/:id" element={<SquadPage />} />
         <Route path="/squads/:id/edit" element={<EditSquadPage />} />

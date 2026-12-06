@@ -86,17 +86,19 @@ For example, `GET /squads?minSpots=2&sort=availableSpots&order=desc` lists upcom
 
 ### Database
 
-`npm run db:setup` applies the Drizzle migrations and seeds the local SQLite file. On the first run it imports the FreeToGame catalog and creates demo accounts plus one upcoming and one past squad. Run the same command again after pulling new migrations. Existing seed rows are kept.
+`npm run db:setup` applies the Drizzle migrations and seeds the local SQLite file. On the first run it imports the FreeToGame catalog and creates demo accounts plus 12 upcoming evening squads over the next six days, two past squads, and one cancelled squad. Run the same command again after pulling new migrations. It only adds missing rows and keeps existing ones.
+
+To start fresh, stop the API, delete `server/squadup.sqlite`, and run `npm run db:setup` again. Do this before a demo so the seeded squads start in the future.
 
 The database defaults to `server/squadup.sqlite`. Set `DATABASE_PATH` in `server/.env` to use a different SQLite file. After editing the schema, run `npm run db:generate` from `server` to generate a migration.
 
-The local demo accounts are `demo-alex` and `demo-jamie` (players) and `demo-admin` (admin). Their password is `squadup-demo`.
+The local demo accounts are `demo-alex`, `demo-jamie`, `demo-sam`, `demo-riley`, `demo-max`, and `demo-taylor` (players) and `demo-admin` (admin). Their password is `squadup-demo`.
 
 ## Demo walkthrough
 
 Start the API and client using the commands above. Use separate browser profiles to keep the three accounts signed in. Create a new squad for the walkthrough so its start time is in the future.
 
-1. Sign in as `demo-alex` and choose **Create squad**. Search for a game, set the start and end for tomorrow in your device’s time zone, and set the player limit to two. Confirm that the new squad appears under **My squads**.
+1. Sign in as `demo-alex` and choose **Create squad**. Search for a game, set the start and end for tomorrow afternoon in your device’s time zone (the seeded squads run in the evening), and set the player limit to two. Confirm that the new squad appears under **My squads**.
 2. Sign in as `demo-jamie`. Find the squad in **Browse squads** using the game filter, then join. Confirm it shows **Full** and appears under **My squads**. Leave and rejoin to show the roster and spot count updating.
 3. As `demo-alex`, edit the title, remove `demo-jamie` from the roster, and cancel the squad. It remains in the host’s **My squads** with a **Cancelled** status.
 4. As `demo-admin`, find the cancelled squad under **All squads**, open its details, and confirm **Remove squad**. Verify that its card disappears from **All squads**.
